@@ -32,6 +32,9 @@ const period = reactive({
   until: iso(new Date()),
 });
 const usage = ref(null);
+const RECENT_OPTIONS = [20, 50, 100, 200];
+const recentLimit = ref(20);
+const openErrors = ref({});
 
 const loadConfig = async () => {
   isLoading.value = true;
@@ -81,8 +84,12 @@ const testConnection = async () => {
 
 const loadUsage = async () => {
   try {
-    const { data } = await AiSettingsAPI.usage({ ...period });
+    const { data } = await AiSettingsAPI.usage({
+      ...period,
+      recent_limit: recentLimit.value,
+    });
     usage.value = data;
+    openErrors.value = {};
   } catch (error) {
     useAlert(t('AI_SETTINGS.LOAD_ERROR'));
   }
@@ -278,9 +285,23 @@ onMounted(() => {
         </div>
 
         <div class="p-4 rounded-xl border border-n-weak bg-n-solid-2">
-          <h4 class="mb-3 text-heading-3 text-n-slate-12">
-            {{ t('AI_SETTINGS.RECENT') }}
-          </h4>
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="text-heading-3 text-n-slate-12">
+              {{ t('AI_SETTINGS.RECENT') }}
+            </h4>
+            <label class="flex items-center gap-2 text-xs text-n-slate-11">
+              {{ t('AI_SETTINGS.RECENT_SHOW') }}
+              <select
+                v-model.number="recentLimit"
+                class="!mb-0 !w-auto"
+                @change="loadUsage"
+              >
+                <option v-for="n in RECENT_OPTIONS" :key="n" :value="n">
+                  {{ n }}
+                </option>
+              </select>
+            </label>
+          </div>
           <p v-if="!usage?.recent?.length" class="text-sm text-n-slate-10">
             {{ t('AI_SETTINGS.NO_DATA') }}
           </p>
@@ -293,23 +314,41 @@ onMounted(() => {
                 <th>{{ t('AI_SETTINGS.COL_RESULTS') }}</th>
                 <th>{{ t('AI_SETTINGS.COL_TIME') }}</th>
                 <th>{{ t('AI_SETTINGS.COL_COST') }}</th>
+                <th />
               </tr>
             </thead>
             <tbody>
-              <tr
-                v-for="(row, i) in usage.recent"
-                :key="i"
-                :class="{ 'text-n-ruby-11': row.status === 'error' }"
-              >
-                <td class="whitespace-nowrap">{{ time(row.at) }}</td>
-                <td>{{ featureLabel(row.feature) }}</td>
-                <td class="max-w-xs truncate" :title="row.error || row.query">
-                  {{ row.error || row.query }}
-                </td>
-                <td>{{ row.results ?? '—' }}</td>
-                <td>{{ row.duration_ms ? `${row.duration_ms} ms` : '—' }}</td>
-                <td>{{ money(row.cost_usd) }}</td>
-              </tr>
+              <template v-for="(row, i) in usage.recent" :key="i">
+                <tr :class="{ 'text-n-ruby-11': row.status === 'error' }">
+                  <td class="whitespace-nowrap">{{ time(row.at) }}</td>
+                  <td>{{ featureLabel(row.feature) }}</td>
+                  <td class="max-w-xs truncate" :title="row.query">
+                    {{ row.query }}
+                  </td>
+                  <td>{{ row.results ?? '—' }}</td>
+                  <td>{{ row.duration_ms ? `${row.duration_ms} ms` : '—' }}</td>
+                  <td>{{ money(row.cost_usd) }}</td>
+                  <td>
+                    <Button
+                      v-if="row.status === 'error'"
+                      v-tooltip.top="t('AI_SETTINGS.ERROR_DETAILS')"
+                      icon="i-lucide-info"
+                      size="xs"
+                      variant="ghost"
+                      color="ruby"
+                      @click="openErrors[i] = !openErrors[i]"
+                    />
+                  </td>
+                </tr>
+                <tr v-if="openErrors[i]">
+                  <td
+                    colspan="7"
+                    class="p-2 text-xs whitespace-pre-wrap rounded bg-n-ruby-3 text-n-ruby-11"
+                  >
+                    {{ row.error || t('AI_SETTINGS.ERROR_UNKNOWN') }}
+                  </td>
+                </tr>
+              </template>
             </tbody>
           </table>
         </div>

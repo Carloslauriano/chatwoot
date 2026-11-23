@@ -39,9 +39,14 @@ class Api::V1::Accounts::AiUsageController < Api::V1::Accounts::BaseController
     rows.map { |id, calls, cost, tokens| { user_id: id, name: names[id], calls: calls, cost_usd: cost.to_f, tokens: tokens.to_i } }
   end
 
+  # Padrão 20; o seletor da tela pode pedir até 200.
+  def recent_limit
+    params[:recent_limit].to_i.clamp(20, 200)
+  end
+
   # Log das últimas pesquisas (fórum) e chamadas aos MCPs, para acompanhar o uso.
   def recent(scope)
-    rows = scope.where(feature: %w[search mcp solop]).order(created_at: :desc).limit(30)
+    rows = scope.where(feature: %w[search mcp solop]).order(created_at: :desc).limit(recent_limit)
     names = Current.account.users.where(id: rows.map(&:user_id).compact).pluck(:id, :name).to_h
     rows.map do |r|
       { at: r.created_at, feature: r.feature, query: r.query, results: r.results_count, duration_ms: r.duration_ms,

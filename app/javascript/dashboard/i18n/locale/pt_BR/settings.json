@@ -1440,6 +1440,9 @@
     "MCP_TOKEN_KEEP": "Novo token (em branco mantém o atual)",
     "MCP_TEST_OK": "MCP conectado",
     "FORUM_ENABLED": "Permitir pesquisa no fórum ACBr",
-    "FORUM_HINT": "Busca web paga, usada só como último recurso, quando o chamado e os MCPs não trouxeram nada útil. Desligue para economizar."
+    "FORUM_HINT": "Busca web paga, usada só como último recurso, quando o chamado e os MCPs não trouxeram nada útil. Desligue para economizar.",
+    "RECENT_SHOW": "Mostrar",
+    "ERROR_DETAILS": "Ver erro",
+    "ERROR_UNKNOWN": "Nenhuma mensagem de erro registrada."
   }
 }
