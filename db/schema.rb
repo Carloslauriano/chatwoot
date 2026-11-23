@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_16_211055) do
+ActiveRecord::Schema[7.1].define(version: 2026_11_23_130000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -152,6 +152,44 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_16_211055) do
     t.jsonb "bot_config", default: {}
     t.string "secret"
     t.index ["account_id"], name: "index_agent_bots_on_account_id"
+  end
+
+  create_table "ai_mcp_servers", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.string "url", null: false
+    t.text "auth_token"
+    t.boolean "enabled", default: true, null: false
+    t.string "last_status"
+    t.text "last_error"
+    t.datetime "last_tested_at"
+    t.integer "tools_count"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_ai_mcp_servers_on_account_id"
+  end
+
+  create_table "ai_usage_logs", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "user_id"
+    t.bigint "conversation_id"
+    t.bigint "attachment_id"
+    t.string "feature", null: false
+    t.string "model"
+    t.integer "prompt_tokens", default: 0, null: false
+    t.integer "completion_tokens", default: 0, null: false
+    t.integer "total_tokens", default: 0, null: false
+    t.decimal "cost_usd", precision: 16, scale: 10, default: "0.0", null: false
+    t.boolean "cache_hit", default: false, null: false
+    t.string "status", default: "ok", null: false
+    t.text "error"
+    t.datetime "created_at", null: false
+    t.text "query"
+    t.integer "results_count"
+    t.integer "duration_ms"
+    t.index ["account_id", "created_at"], name: "index_ai_usage_logs_on_account_id_and_created_at"
+    t.index ["account_id", "feature"], name: "index_ai_usage_logs_on_account_id_and_feature"
+    t.index ["account_id"], name: "index_ai_usage_logs_on_account_id"
   end
 
   create_table "agent_capacity_policies", force: :cascade do |t|
@@ -2034,6 +2072,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_16_211055) do
   end
 
   add_foreign_key "active_timers", "accounts", on_delete: :cascade
+  add_foreign_key "ai_mcp_servers", "accounts", on_delete: :cascade
+  add_foreign_key "ai_usage_logs", "accounts", on_delete: :cascade
   add_foreign_key "active_timers", "tickets", on_delete: :cascade
   add_foreign_key "active_timers", "users", column: "colaborador_id", on_delete: :cascade
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"

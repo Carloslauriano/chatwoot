@@ -214,6 +214,13 @@ Rails.application.routes.draw do
             resources :attachments, only: [:create, :destroy], controller: 'tickets/attachments'
           end
           resources :ticket_statuses, only: [:index, :create, :update, :destroy]
+          resource :ai_settings, only: [:show, :update] do
+            post :test
+          end
+          get 'ai_usage', to: 'ai_usage#index'
+          resources :ai_mcp_servers, only: [:index, :create, :update, :destroy] do
+            post :test, on: :member
+          end
           post 'mcp', to: 'mcp#handle'
           match 'mcp', to: 'mcp#method_not_allowed', via: [:get, :delete, :put, :patch]
           resources :ticket_automation_rules, only: [:index, :create, :update, :destroy]
@@ -248,6 +255,7 @@ Rails.application.routes.draw do
               resource :participants, only: [:show, :create, :update, :destroy]
               resource :direct_uploads, only: [:create]
               resource :draft_messages, only: [:show, :update, :destroy]
+              resource :ai_analysis, only: [:show, :create], controller: 'ai_analyses'
               resource :suggestions, only: [] do
                 get :labels
                 get :priority

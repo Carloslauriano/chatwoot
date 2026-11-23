@@ -111,6 +111,8 @@ class Account < ApplicationRecord
   has_many :sms_channels, dependent: :destroy_async, class_name: '::Channel::Sms'
   has_many :teams, dependent: :destroy_async
   has_many :tickets, dependent: :destroy
+  has_many :ai_usage_logs, dependent: :destroy
+  has_many :ai_mcp_servers, dependent: :destroy
   has_many :ticket_statuses, dependent: :destroy
   has_many :ticket_automation_rules, dependent: :destroy
   has_many :ticket_macros, dependent: :destroy

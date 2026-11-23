@@ -750,3 +750,35 @@
   value: 'production'
   locked: false
 ## ---- End of mobile incoming-call push ---- ##
+## ------ Start of AI assistant (OpenRouter) ------ ##
+- name: AI_OPENROUTER_API_KEY
+  display_title: 'OpenRouter API Key (AI)'
+  description: 'Global OpenRouter API key used by the conversation AI assistant (audio, images and solution search)'
+  locked: false
+  type: secret
+- name: AI_OPENROUTER_BASE_URL
+  display_title: 'OpenRouter Base URL (AI)'
+  description: 'OpenRouter API base URL'
+  value: 'https://openrouter.ai/api/v1'
+  locked: false
+- name: AI_AUDIO_MODEL
+  display_title: 'AI audio model'
+  description: 'OpenRouter model used to listen to/transcribe audio'
+  value: 'google/gemini-2.5-flash'
+  locked: false
+- name: AI_VISION_MODEL
+  display_title: 'AI vision model'
+  description: 'OpenRouter model used to read images'
+  value: 'google/gemini-2.5-flash'
+  locked: false
+- name: AI_ANALYSIS_MODEL
+  display_title: 'AI analysis model'
+  description: 'OpenRouter model used to interpret the request and search solutions'
+  value: 'google/gemini-2.5-flash'
+  locked: false
+- name: AI_FORUM_SEARCH_ENABLED
+  display_title: 'AI forum search'
+  description: 'Allow the AI to search the ACBr forum (paid web search) when MCPs and ticket info are not enough'
+  value: 'true'
+  locked: false
+## ---- End of AI assistant ---- ##
