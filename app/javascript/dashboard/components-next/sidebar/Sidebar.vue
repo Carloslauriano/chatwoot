@@ -884,6 +884,12 @@ const menuItems = computed(() => {
           to: accountScopedRoute('settings_ticket_statuses'),
         },
         {
+          name: 'Settings AI',
+          label: t('SIDEBAR.AI_SETTINGS'),
+          icon: 'i-lucide-sparkles',
+          to: accountScopedRoute('settings_ai'),
+        },
+        {
           name: 'Settings Ticket Macros',
           label: t('SIDEBAR.TICKET_MACROS'),
           icon: 'i-lucide-toy-brick',

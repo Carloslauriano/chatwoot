@@ -464,6 +464,25 @@
       "HOLD_FAILED": "Couldn't update the hold. Please try again.",
       "VIEW_CHAT_HISTORY": "View chat history",
       "GO_TO_CONVERSATION": "Go to conversation thread"
+    },
+    "AI_ANALYSIS": {
+      "BUTTON": "AI",
+      "BUTTON_TOOLTIP": "Analyze audio and images with AI and search solutions",
+      "ANALYZE": "Analyze conversation",
+      "REANALYZE": "Re-analyze",
+      "SEARCH": "Search solutions",
+      "NOT_CONFIGURED": "AI is not configured yet. Ask an administrator to set the OpenRouter key in Settings > AI.",
+      "POOR_AUDIO": "Some audio could not be understood well. Describe the problem below so the AI can search for solutions.",
+      "EXTRA_LABEL": "Add text for the AI to search",
+      "EXTRA_PLACEHOLDER": "E.g. rejection 539 when issuing NF-e",
+      "AUDIO": "Audio",
+      "IMAGE": "Image",
+      "CACHED": "already analyzed (no cost)",
+      "ERROR": "Could not run the AI analysis.",
+      "TITLE": "AI analysis",
+      "CLOSE": "Close",
+      "ATTACHMENTS": "Attachments read",
+      "POOR_LABEL": "poor quality"
     }
   },
   "EMAIL_TRANSCRIPT": {

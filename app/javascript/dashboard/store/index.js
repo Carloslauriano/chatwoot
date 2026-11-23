@@ -49,6 +49,7 @@ import summaryReports from './modules/summaryReports';
 import teamMembers from './modules/teamMembers';
 import teams from './modules/teams';
 import tickets from './modules/tickets';
+import aiAnalysis from './modules/aiAnalysis';
 import ticketMacros from './modules/ticketMacros';
 import ticketStatuses from './modules/ticketStatuses';
 import ticketAutomationRules from './modules/ticketAutomationRules';
@@ -120,6 +121,7 @@ export default createStore({
     teamMembers,
     teams,
     tickets,
+    aiAnalysis,
     ticketMacros,
     ticketStatuses,
     ticketAutomationRules,

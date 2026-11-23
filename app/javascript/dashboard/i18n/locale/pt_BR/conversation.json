@@ -445,6 +445,25 @@
       "UNMUTE": "Desilenciar microfone",
       "VIEW_CHAT_HISTORY": "Ver histórico da conversa",
       "GO_TO_CONVERSATION": "Ir para a conversa"
+    },
+    "AI_ANALYSIS": {
+      "BUTTON": "IA",
+      "BUTTON_TOOLTIP": "Analisar áudios e imagens com IA e buscar soluções",
+      "ANALYZE": "Analisar conversa",
+      "REANALYZE": "Reanalisar",
+      "SEARCH": "Pesquisar soluções",
+      "NOT_CONFIGURED": "A IA ainda não foi configurada. Peça a um administrador para informar a chave do OpenRouter em Configurações > IA.",
+      "POOR_AUDIO": "Não foi possível entender bem algum áudio. Descreva o problema abaixo para a IA pesquisar as soluções.",
+      "EXTRA_LABEL": "Complemente com texto para a IA pesquisar",
+      "EXTRA_PLACEHOLDER": "Ex.: rejeição 539 ao emitir NF-e",
+      "AUDIO": "Áudio",
+      "IMAGE": "Imagem",
+      "CACHED": "já analisado (sem custo)",
+      "ERROR": "Não foi possível executar a análise de IA.",
+      "TITLE": "Análise de IA",
+      "CLOSE": "Fechar",
+      "ATTACHMENTS": "Anexos lidos",
+      "POOR_LABEL": "qualidade ruim"
     }
   },
   "EMAIL_TRANSCRIPT": {

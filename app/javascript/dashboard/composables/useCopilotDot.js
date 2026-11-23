@@ -49,6 +49,7 @@ export function useCopilotDot() {
     updateUISettings({
       is_contact_sidebar_open: false,
       is_copilot_panel_open: true,
+      is_ai_panel_open: false,
       ...(showDot.value && { copilot_dot_dismissed: true }),
     });
   };

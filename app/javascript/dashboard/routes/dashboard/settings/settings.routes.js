@@ -23,6 +23,7 @@ import store from '../../../store';
 import sla from './sla/sla.routes';
 import teams from './teams/teams.routes';
 import ticketMacros from './ticketMacros/ticketMacros.routes';
+import aiSettings from './aiSettings/aiSettings.routes';
 import ticketStatuses from './ticketStatuses/ticketStatuses.routes';
 import ticketAutomationRules from './ticketAutomationRules/ticketAutomationRules.routes';
 import customRoles from './customRoles/customRole.routes';
@@ -70,6 +71,7 @@ export default {
     ...sla.routes,
     ...teams.routes,
     ...ticketMacros.routes,
+    ...aiSettings.routes,
     ...ticketStatuses.routes,
     ...ticketAutomationRules.routes,
     ...customRoles.routes,

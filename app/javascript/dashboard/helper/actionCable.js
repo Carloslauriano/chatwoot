@@ -58,6 +58,7 @@ class ActionCableConnector extends BaseActionCableConnector {
       'notification.created': this.onNotificationCreated,
       'notification.deleted': this.onNotificationDeleted,
       'notification.updated': this.onNotificationUpdated,
+      'ai_analysis.updated': this.onAiAnalysisUpdated,
       'ticket.created': this.onTicketRealtimeChange,
       'ticket.updated': this.onTicketRealtimeChange,
       'conversation.read': this.onConversationRead,
@@ -412,6 +413,10 @@ class ActionCableConnector extends BaseActionCableConnector {
   // não um patch otimista do card.
   onTicketRealtimeChange = () => {
     this.app.$store.dispatch('tickets/refreshKanban');
+  };
+
+  onAiAnalysisUpdated = data => {
+    this.app.$store.dispatch('aiAnalysis/receive', data);
   };
 
   onCopilotMessageCreated = data => {

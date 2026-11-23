@@ -32,10 +32,21 @@ const isCopilotPanelOpen = computed(
   () => uiSettings.value.is_copilot_panel_open
 );
 
+const isAiPanelOpen = computed(() => uiSettings.value.is_ai_panel_open);
+
 const handleConversationSidebarToggle = () => {
   updateUISettings({
     is_contact_sidebar_open: !isContactSidebarOpen.value,
     is_copilot_panel_open: false,
+    is_ai_panel_open: false,
+  });
+};
+
+const handleAiPanelToggle = () => {
+  updateUISettings({
+    is_contact_sidebar_open: false,
+    is_copilot_panel_open: false,
+    is_ai_panel_open: !isAiPanelOpen.value,
   });
 };
 
@@ -48,6 +59,7 @@ const handleCopilotSidebarToggle = () => {
   updateUISettings({
     is_contact_sidebar_open: false,
     is_copilot_panel_open: false,
+    is_ai_panel_open: false,
   });
 };
 
@@ -101,5 +113,18 @@ useKeyboardEvents(keyboardEvents);
         @click="handleCopilotSidebarToggle"
       />
     </CopilotNudge>
+    <Button
+      v-tooltip.bottom="$t('CONVERSATION.AI_ANALYSIS.BUTTON_TOOLTIP')"
+      ghost
+      slate
+      sm
+      class="!rounded-full transition-all duration-[250ms] ease-out active:!scale-95 active:duration-75"
+      :class="{
+        'bg-n-alpha-2 !text-n-iris-9 active:!brightness-105 active:shadow-sm':
+          isAiPanelOpen,
+      }"
+      icon="i-lucide-sparkles"
+      @click="handleAiPanelToggle"
+    />
   </ButtonGroup>
 </template>

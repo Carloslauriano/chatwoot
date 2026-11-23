@@ -46,6 +46,7 @@ describe('useCopilotDot', () => {
     expect(updateUISettings).toHaveBeenCalledWith({
       is_contact_sidebar_open: false,
       is_copilot_panel_open: true,
+      is_ai_panel_open: false,
       copilot_dot_dismissed: true,
     });
     expect(showDot.value).toBe(false);
@@ -61,6 +62,7 @@ describe('useCopilotDot', () => {
     expect(updateUISettings).toHaveBeenCalledWith({
       is_contact_sidebar_open: false,
       is_copilot_panel_open: true,
+      is_ai_panel_open: false,
     });
     expect(useTrack).toHaveBeenCalledWith(COPILOT_EVENTS.OPEN, {
       source: 'launcher',
