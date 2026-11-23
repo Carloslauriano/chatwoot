@@ -37,8 +37,8 @@ class Ticket < ApplicationRecord
   has_many :notifications, as: :primary_actor, dependent: :destroy_async
   has_many_attached :anexos
 
-  enum prioridade: { baixa: 0, media: 1, alta: 2, critica: 3 }
-  enum status_macro: { caixa_entrada: 0, a_fazer: 1, fazendo: 2, aguardando_versao: 3, resolvido: 4 }
+  enum :prioridade, { baixa: 0, media: 1, alta: 2, critica: 3 }
+  enum :status_macro, { caixa_entrada: 0, a_fazer: 1, fazendo: 2, aguardando_versao: 3, resolvido: 4 }
 
   validates :descricao, presence: true
   validates :titulo, presence: true

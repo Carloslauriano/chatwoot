@@ -19,7 +19,7 @@ class TicketTimelineEvent < ApplicationRecord
 
   has_many_attached :anexos
 
-  enum tipo_evento: {
+  enum :tipo_evento, {
     mensagem_cliente: 0,
     nota_interna: 1,
     status_macro_changed: 2,
@@ -31,7 +31,7 @@ class TicketTimelineEvent < ApplicationRecord
     membro_removed: 8,
     comentario: 9
   }
-  enum origem: { chatwoot: 0, interno: 1, sistema: 2 }
+  enum :origem, { chatwoot: 0, interno: 1, sistema: 2 }
 
   validate :anexos_permitidos_apenas_em_comentario
   validate :anexos_validos

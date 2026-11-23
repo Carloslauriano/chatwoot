@@ -15,7 +15,7 @@ class TicketAssignment < ApplicationRecord
   belongs_to :ticket
   belongs_to :colaborador, class_name: 'User'
 
-  enum status_micro: { a_fazer: 0, fazendo: 1, finalizado: 2 }
+  enum :status_micro, { a_fazer: 0, fazendo: 1, finalizado: 2 }
 
   validates :colaborador_id, uniqueness: { scope: :ticket_id }
 end

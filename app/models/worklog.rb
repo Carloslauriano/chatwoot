@@ -20,7 +20,7 @@ class Worklog < ApplicationRecord
   belongs_to :ticket
   belongs_to :colaborador, class_name: 'User'
 
-  enum origem: { timer: 0, manual: 1 }
+  enum :origem, { timer: 0, manual: 1 }
 
   before_validation :derive_fim_from_duration
 
