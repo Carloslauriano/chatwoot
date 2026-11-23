@@ -1,10 +1,10 @@
 module Ai
   class UsageRecorder
     def self.record(account:, feature:, result: nil, user: nil, conversation: nil, attachment: nil, cache_hit: false, error: nil,
-                   query: nil, results_count: nil, duration_ms: nil)
+                   query: nil, results_count: nil, duration_ms: nil, model: nil)
       AiUsageLog.create!(
         account: account, user_id: user&.id, conversation_id: conversation&.id, attachment_id: attachment&.id,
-        feature: feature, model: result&.model,
+        feature: feature, model: model.presence || result&.model,
         prompt_tokens: cache_hit ? 0 : result&.prompt_tokens.to_i,
         completion_tokens: cache_hit ? 0 : result&.completion_tokens.to_i,
         total_tokens: cache_hit ? 0 : result&.total_tokens.to_i,

@@ -39,7 +39,8 @@ module Ai
       cached = attachment.meta&.dig('ai_analysis')
       if cached.present?
         Ai::UsageRecorder.record(account: @conversation.account, feature: attachment.file_type, user: @user,
-                                 conversation: @conversation, attachment: attachment, cache_hit: true)
+                                 conversation: @conversation, attachment: attachment, cache_hit: true,
+                                 model: cached['model'])
         return present(attachment, cached, cached: true)
       end
 
@@ -74,7 +75,8 @@ module Ai
       present(attachment, stored, cached: false)
     rescue Ai::Error => e
       Ai::UsageRecorder.record(account: @conversation.account, feature: attachment.file_type, user: @user,
-                               conversation: @conversation, attachment: attachment, error: e.message)
+                               conversation: @conversation, attachment: attachment, error: e.message,
+                               model: model_for(attachment))
       # Erro não é cacheado: a próxima tentativa pode funcionar.
       present(attachment, { 'text' => '', 'quality' => 'error', 'issue' => e.message }, cached: false)
     end

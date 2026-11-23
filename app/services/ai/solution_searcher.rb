@@ -123,7 +123,7 @@ module Ai
     # Cada chamada a um MCP fica no log (sem custo em tokens), com o nome do servidor e a ferramenta.
     def log_mcp(server, what, duration_ms: nil, error: nil)
       Ai::UsageRecorder.record(account: @conversation.account, feature: 'mcp', user: @user, conversation: @conversation,
-                               query: "#{server.name}: #{what}", duration_ms: duration_ms, error: error)
+                               query: "#{server.name}: #{what}", duration_ms: duration_ms, error: error, model: @last_model)
     end
 
     # --- Passo 2: fórum ACBr (último recurso, busca web paga) ---
@@ -140,12 +140,14 @@ module Ai
     def chat(feature, messages, query: nil, **extra)
       started = monotonic_ms
       result = @client.chat(model: Ai::Settings.effective_model(:analysis), messages: messages, **extra)
+      @last_model = result.model # modelo que o roteador realmente usou; as chamadas de MCP do passo herdam dele
       Ai::UsageRecorder.record(account: @conversation.account, feature: feature, result: result, user: @user,
                                conversation: @conversation, query: query, duration_ms: monotonic_ms - started)
       result
     rescue Ai::Error => e
       Ai::UsageRecorder.record(account: @conversation.account, feature: feature, user: @user, conversation: @conversation,
-                               error: e.message, query: query, duration_ms: monotonic_ms - started)
+                               error: e.message, query: query, duration_ms: monotonic_ms - started,
+                               model: Ai::Settings.effective_model(:analysis))
       raise
     end
 

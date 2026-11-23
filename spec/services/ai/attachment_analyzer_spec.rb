@@ -30,6 +30,7 @@ RSpec.describe Ai::AttachmentAnalyzer do
     expect(first.first).to include(text: 'erro 539', cached: false)
     expect(second.first).to include(text: 'erro 539', cached: true)
     expect(AiUsageLog.where(cache_hit: true).sum(:cost_usd)).to eq(0)
+    expect(AiUsageLog.where(cache_hit: true).pluck(:model)).to eq(['m']) # reaproveitado, mas atribuído ao modelo que leu
   end
 
   it 'sinaliza áudio de má qualidade' do
