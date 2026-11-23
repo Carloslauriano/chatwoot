@@ -21,7 +21,8 @@ class Api::V1::Accounts::AiSettingsController < Api::V1::Accounts::BaseControlle
   private
 
   def settings_params
-    params.permit(:api_key, :base_url, :audio_model, :vision_model, :analysis_model, :forum_enabled)
+    params.permit(:api_key, :base_url, :audio_model, :vision_model, :analysis_model, :forum_enabled,
+                  :audio_model_auto, :vision_model_auto, :analysis_model_auto)
   end
 
   def check_authorization(_model = nil)

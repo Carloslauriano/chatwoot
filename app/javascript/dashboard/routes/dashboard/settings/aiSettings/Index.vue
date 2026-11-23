@@ -24,6 +24,9 @@ const form = reactive({
   vision_model: '',
   analysis_model: '',
   forum_enabled: true,
+  audio_model_auto: false,
+  vision_model_auto: false,
+  analysis_model_auto: false,
 });
 
 const iso = d => d.toISOString().slice(0, 10);
@@ -32,6 +35,11 @@ const period = reactive({
   until: iso(new Date()),
 });
 const usage = ref(null);
+const modelFields = computed(() => [
+  { key: 'audio', label: t('AI_SETTINGS.AUDIO_MODEL') },
+  { key: 'vision', label: t('AI_SETTINGS.VISION_MODEL') },
+  { key: 'analysis', label: t('AI_SETTINGS.ANALYSIS_MODEL') },
+]);
 const RECENT_OPTIONS = [20, 50, 100, 200];
 const recentLimit = ref(20);
 const openErrors = ref({});
@@ -48,6 +56,9 @@ const loadConfig = async () => {
       vision_model: data.vision_model || '',
       analysis_model: data.analysis_model || '',
       forum_enabled: data.forum_enabled !== false,
+      audio_model_auto: !!data.audio_model_auto,
+      vision_model_auto: !!data.vision_model_auto,
+      analysis_model_auto: !!data.analysis_model_auto,
     });
   } catch (error) {
     useAlert(error?.response?.data?.error || t('AI_SETTINGS.LOAD_ERROR'));
@@ -384,46 +395,37 @@ onMounted(() => {
             {{ t('AI_SETTINGS.DEFAULT_HINT', { value: defaults.base_url }) }}
           </span>
         </label>
-        <label class="flex flex-col gap-1">
-          <span>{{ t('AI_SETTINGS.AUDIO_MODEL') }}</span>
+        <div
+          v-for="field in modelFields"
+          :key="field.key"
+          class="flex flex-col gap-1"
+        >
+          <span>{{ field.label }}</span>
           <input
-            v-model="form.audio_model"
+            v-model="form[`${field.key}_model`]"
             type="text"
             class="!mb-0"
-            :placeholder="defaults.audio_model"
+            :disabled="form[`${field.key}_model_auto`]"
+            :placeholder="defaults[`${field.key}_model`]"
           />
-          <span class="text-xs text-n-slate-11">
-            {{ t('AI_SETTINGS.DEFAULT_HINT', { value: defaults.audio_model }) }}
-          </span>
-        </label>
-        <label class="flex flex-col gap-1">
-          <span>{{ t('AI_SETTINGS.VISION_MODEL') }}</span>
-          <input
-            v-model="form.vision_model"
-            type="text"
-            class="!mb-0"
-            :placeholder="defaults.vision_model"
-          />
-          <span class="text-xs text-n-slate-11">
-            {{
-              t('AI_SETTINGS.DEFAULT_HINT', { value: defaults.vision_model })
-            }}
-          </span>
-        </label>
-        <label class="flex flex-col gap-1">
-          <span>{{ t('AI_SETTINGS.ANALYSIS_MODEL') }}</span>
-          <input
-            v-model="form.analysis_model"
-            type="text"
-            class="!mb-0"
-            :placeholder="defaults.analysis_model"
-          />
+          <label class="flex items-center gap-2 text-xs text-n-slate-11">
+            <input
+              v-model="form[`${field.key}_model_auto`]"
+              type="checkbox"
+              class="!mb-0 size-3.5"
+            />
+            {{ t('AI_SETTINGS.MODEL_AUTO') }}
+          </label>
           <span class="text-xs text-n-slate-11">
             {{
-              t('AI_SETTINGS.DEFAULT_HINT', { value: defaults.analysis_model })
+              form[`${field.key}_model_auto`]
+                ? t('AI_SETTINGS.MODEL_AUTO_ON', { value: saved.auto_model })
+                : t('AI_SETTINGS.DEFAULT_HINT', {
+                    value: defaults[`${field.key}_model`],
+                  })
             }}
           </span>
-        </label>
+        </div>
         <label class="flex items-start gap-2">
           <input
             v-model="form.forum_enabled"

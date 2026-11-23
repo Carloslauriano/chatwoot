@@ -80,7 +80,7 @@ module Ai
     end
 
     def model_for(attachment)
-      attachment.audio? ? Ai::Settings.audio_model : Ai::Settings.vision_model
+      Ai::Settings.effective_model(attachment.audio? ? :audio : :vision)
     end
 
     def content_for(attachment)

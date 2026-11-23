@@ -781,4 +781,19 @@
   description: 'Allow the AI to search the ACBr forum (paid web search) when MCPs and ticket info are not enough'
   value: 'true'
   locked: false
+- name: AI_AUDIO_MODEL_AUTO
+  display_title: 'AI audio model: automatic'
+  description: 'Let the OpenRouter router pick the best model for each request'
+  value: 'false'
+  locked: false
+- name: AI_VISION_MODEL_AUTO
+  display_title: 'AI vision model: automatic'
+  description: 'Let the OpenRouter router pick the best model for each request'
+  value: 'false'
+  locked: false
+- name: AI_ANALYSIS_MODEL_AUTO
+  display_title: 'AI analysis model: automatic'
+  description: 'Let the OpenRouter router pick the best model for each request'
+  value: 'false'
+  locked: false
 ## ---- End of AI assistant ---- ##

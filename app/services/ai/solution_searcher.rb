@@ -139,7 +139,7 @@ module Ai
 
     def chat(feature, messages, query: nil, **extra)
       started = monotonic_ms
-      result = @client.chat(model: Ai::Settings.analysis_model, messages: messages, **extra)
+      result = @client.chat(model: Ai::Settings.effective_model(:analysis), messages: messages, **extra)
       Ai::UsageRecorder.record(account: @conversation.account, feature: feature, result: result, user: @user,
                                conversation: @conversation, query: query, duration_ms: monotonic_ms - started)
       result

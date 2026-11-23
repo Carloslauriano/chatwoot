@@ -8,7 +8,10 @@ module Ai
       audio_model: 'AI_AUDIO_MODEL',
       vision_model: 'AI_VISION_MODEL',
       analysis_model: 'AI_ANALYSIS_MODEL',
-      forum_enabled: 'AI_FORUM_SEARCH_ENABLED'
+      forum_enabled: 'AI_FORUM_SEARCH_ENABLED',
+      audio_model_auto: 'AI_AUDIO_MODEL_AUTO',
+      vision_model_auto: 'AI_VISION_MODEL_AUTO',
+      analysis_model_auto: 'AI_ANALYSIS_MODEL_AUTO'
     }.freeze
     SECRETS = %i[api_key].freeze
     DEFAULT_BASE_URL = 'https://openrouter.ai/api/v1'.freeze
@@ -18,8 +21,13 @@ module Ai
       audio_model: DEFAULT_MODEL,
       vision_model: DEFAULT_MODEL,
       analysis_model: DEFAULT_MODEL,
-      forum_enabled: 'true'
+      forum_enabled: 'true',
+      audio_model_auto: 'false',
+      vision_model_auto: 'false',
+      analysis_model_auto: 'false'
     }.freeze
+    # Roteador do OpenRouter: escolhe o melhor modelo para cada pedido.
+    AUTO_MODEL = 'openrouter/auto'.freeze
 
     class << self
       KEYS.each_key do |name|
@@ -34,6 +42,15 @@ module Ai
       # Pesquisa paga no fórum ACBr: liga/desliga na tela de configurações.
       def forum_search_enabled?
         %w[true 1].include?(forum_enabled.to_s.downcase)
+      end
+
+      def auto_model?(kind)
+        %w[true 1].include?(public_send(:"#{kind}_model_auto").to_s.downcase)
+      end
+
+      # kind: :audio, :vision ou :analysis. Com o automático ligado o campo de modelo vira só o "base" guardado.
+      def effective_model(kind)
+        auto_model?(kind) ? AUTO_MODEL : public_send(:"#{kind}_model")
       end
 
       def configured?
@@ -56,6 +73,10 @@ module Ai
           vision_model: vision_model,
           analysis_model: analysis_model,
           forum_enabled: forum_search_enabled?,
+          audio_model_auto: auto_model?(:audio),
+          vision_model_auto: auto_model?(:vision),
+          analysis_model_auto: auto_model?(:analysis),
+          auto_model: AUTO_MODEL,
           defaults: DEFAULTS
         }
       end

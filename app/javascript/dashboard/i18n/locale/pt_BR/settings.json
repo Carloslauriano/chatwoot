@@ -1443,6 +1443,8 @@
     "FORUM_HINT": "Busca web paga, usada só como último recurso, quando o chamado e os MCPs não trouxeram nada útil. Desligue para economizar.",
     "RECENT_SHOW": "Mostrar",
     "ERROR_DETAILS": "Ver erro",
-    "ERROR_UNKNOWN": "Nenhuma mensagem de erro registrada."
+    "ERROR_UNKNOWN": "Nenhuma mensagem de erro registrada.",
+    "MODEL_AUTO": "Modelo automático",
+    "MODEL_AUTO_ON": "O modelo base acima fica guardado; o OpenRouter ({value}) escolhe o melhor modelo para cada caso."
   }
 }

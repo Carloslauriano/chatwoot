@@ -16,7 +16,7 @@ RSpec.describe Ai::AttachmentAnalyzer do
   before do
     attachment.file.attach(io: StringIO.new('fake'), filename: 'a.mp3', content_type: 'audio/mpeg')
     attachment.save!
-    allow(Ai::Settings).to receive(:audio_model).and_return('m')
+    allow(Ai::Settings).to receive(:effective_model).and_return('m')
   end
 
   it 'analisa uma vez e reaproveita o cache na segunda chamada (sem custo)' do

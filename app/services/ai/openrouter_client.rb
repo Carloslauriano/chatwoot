@@ -27,7 +27,7 @@ module Ai
 
     # Chamada mínima para validar chave/modelo na tela de configurações.
     def ping
-      chat(model: @settings.analysis_model, messages: [{ role: 'user', content: 'ok' }], max_tokens: 1).model
+      chat(model: @settings.effective_model(:analysis), messages: [{ role: 'user', content: 'ok' }], max_tokens: 1).model
     end
 
     private
