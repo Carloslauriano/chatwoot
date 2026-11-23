@@ -6,6 +6,8 @@ module Ai
     FORUM_DOMAIN = 'projetoacbr.com.br'.freeze
     MAX_STEPS = 4
 
+    NO_PROCEDURE = 'Não há procedimento registrado para resolver este caso.'.freeze
+
     SYSTEM_PROMPT = <<~PROMPT.freeze
       Você é um assistente de suporte do Sistema RAM (ERP). Com base no pedido do cliente e nas leituras de áudios/imagens,
       encontre a solução. Se houver ferramentas (MCP), use-as ANTES de concluir, com palavras-chave técnicas do problema
@@ -15,7 +17,16 @@ module Ai
       Responda em português do Brasil. A resposta final deve ser SOMENTE um JSON:
       {"summary": "o que o cliente precisa/problema", "probable_cause": "...", "steps": ["passo 1", "..."],
        "sources": [{"title": "...", "url": "...", "origin": "nome do MCP ou acbr"}], "sufficient": true|false}.
-      "sufficient" = false SOMENTE se não houver nenhuma pista útil (nem passos, nem fontes). Nunca invente fontes.
+      "sufficient" = false SOMENTE se não houver nenhuma pista útil (nem passos, nem fontes).
+
+      DIRETRIZES (obrigatórias):
+      - Responda SOMENTE com base nas informações do chamado, no que as ferramentas (MCP) retornaram e, se a pesquisa no
+        fórum for permitida, no que ela retornou. Não use conhecimento geral para criar procedimentos do Sistema RAM.
+      - NUNCA invente passos, telas, menus, parâmetros, versões, causas ou fontes. Cada passo deve vir de uma fonte
+        consultada ou do próprio chamado, e as fontes usadas devem constar em "sources" com o link.
+      - Se não houver informação suficiente para resolver o caso, não chute: responda exatamente
+        "#{NO_PROCEDURE}" no "summary", com "steps" e "sources" vazios, "probable_cause" vazio e "sufficient": false.
+      - Se só houver resposta parcial, entregue apenas o que as fontes sustentam e diga o que ficou sem procedimento.
     PROMPT
 
     def initialize(conversation:, analyses:, extra_text: nil, user: nil, client: Ai::OpenrouterClient.new)
@@ -35,12 +46,20 @@ module Ai
     def call
       context = build_context
       first = resolve_with_tools(context)
-      return first.merge('forum_used' => false) unless needs_forum?(first)
+      return finalize(first).merge('forum_used' => false) unless needs_forum?(first)
 
-      forum(context, first).merge('forum_used' => true)
+      finalize(forum(context, first)).merge('forum_used' => true)
     end
 
     private
+
+    # Sem passos e sem fontes não há procedimento: a resposta padrão é fixa (não depende do modelo lembrar) e
+    # a "causa provável" some, já que sem fonte seria suposição.
+    def finalize(answer)
+      return answer if answer['steps'].present? || answer['sources'].present?
+
+      answer.merge('summary' => NO_PROCEDURE, 'probable_cause' => '', 'no_procedure' => true, 'sufficient' => false)
+    end
 
     # Fórum só se estiver ligado E o passo 1 não deu nada aproveitável (sem passos e sem fontes).
     def needs_forum?(answer)
