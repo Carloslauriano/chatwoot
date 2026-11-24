@@ -140,14 +140,12 @@ defineExpose({ run });
       </div>
 
       <div v-if="result" class="flex flex-col gap-2">
-        <p
-          class="font-medium"
-          :class="{
-            'p-2 rounded-lg bg-n-amber-3 text-n-amber-11': result.no_procedure,
-          }"
-        >
-          {{ result.summary }}
-        </p>
+        <p v-if="result.summary" class="font-medium">{{ result.summary }}</p>
+        <ul v-if="result.problems?.length" class="pl-4 list-disc">
+          <li v-for="(problem, i) in result.problems" :key="i">
+            {{ problem }}
+          </li>
+        </ul>
         <p v-if="result.probable_cause" class="text-n-slate-11">
           {{ result.probable_cause }}
         </p>
@@ -171,6 +169,12 @@ defineExpose({ run });
             </span>
           </li>
         </ul>
+        <p
+          v-if="result.no_procedure && result.notice"
+          class="p-2 rounded-lg bg-n-amber-3 text-n-amber-11"
+        >
+          {{ result.notice }}
+        </p>
       </div>
     </template>
   </div>

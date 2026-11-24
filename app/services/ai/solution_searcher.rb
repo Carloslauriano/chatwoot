@@ -15,7 +15,8 @@ module Ai
       Tente ao máximo resolver sozinho: faça mais de uma busca com palavras-chave diferentes (sinônimos, código do erro,
       nome da rotina) antes de desistir, e entregue a melhor resposta possível com o que encontrou, mesmo que parcial.
       Responda em português do Brasil. A resposta final deve ser SOMENTE um JSON:
-      {"summary": "o que o cliente precisa/problema", "probable_cause": "...", "steps": ["passo 1", "..."],
+      {"summary": "resumo curto (1 a 2 frases) do que o cliente relata", "problems": ["item curto", "..."],
+       "probable_cause": "...", "steps": ["passo 1", "..."],
        "sources": [{"title": "...", "url": "...", "origin": "nome do MCP ou acbr"}], "sufficient": true|false}.
       "sufficient" = false SOMENTE se não houver nenhuma pista útil (nem passos, nem fontes).
 
@@ -24,8 +25,12 @@ module Ai
         fórum for permitida, no que ela retornou. Não use conhecimento geral para criar procedimentos do Sistema RAM.
       - NUNCA invente passos, telas, menus, parâmetros, versões, causas ou fontes. Cada passo deve vir de uma fonte
         consultada ou do próprio chamado, e as fontes usadas devem constar em "sources" com o link.
-      - Se não houver informação suficiente para resolver o caso, não chute: responda exatamente
-        "#{NO_PROCEDURE}" no "summary", com "steps" e "sources" vazios, "probable_cause" vazio e "sufficient": false.
+      - "summary" e "problems" descrevem APENAS o que o cliente relatou (chamado, mensagens e anexos): "problems" é uma
+        lista curta e objetiva dos problemas/pedidos (ex.: "falta tal informação na tela", "quer configurar tal coisa").
+        Preencha sempre, mesmo sem solução, sem acrescentar nada que o cliente não disse.
+      - Se não houver informação suficiente para resolver o caso, não chute: mantenha "summary" e "problems",
+        deixe "steps" e "sources" vazios, "probable_cause" vazio e "sufficient": false. O aviso de que não há
+        procedimento é acrescentado pelo sistema.
       - Se só houver resposta parcial, entregue apenas o que as fontes sustentam e diga o que ficou sem procedimento.
     PROMPT
 
@@ -53,12 +58,12 @@ module Ai
 
     private
 
-    # Sem passos e sem fontes não há procedimento: a resposta padrão é fixa (não depende do modelo lembrar) e
-    # a "causa provável" some, já que sem fonte seria suposição.
+    # Sem passos e sem fontes não há procedimento: o resumo do que o cliente relatou continua, e o aviso fixo
+    # vai no final (não depende do modelo lembrar). A "causa provável" some, já que sem fonte seria suposição.
     def finalize(answer)
       return answer if answer['steps'].present? || answer['sources'].present?
 
-      answer.merge('summary' => NO_PROCEDURE, 'probable_cause' => '', 'no_procedure' => true, 'sufficient' => false)
+      answer.merge('probable_cause' => '', 'no_procedure' => true, 'notice' => NO_PROCEDURE, 'sufficient' => false)
     end
 
     # Fórum só se estiver ligado E o passo 1 não deu nada aproveitável (sem passos e sem fontes).
@@ -176,10 +181,11 @@ module Ai
 
     def parse(content)
       json = JSON.parse(content.to_s.gsub(/\A```(?:json)?\s*|\s*```\z/, ''))
-      { 'summary' => json['summary'].to_s, 'probable_cause' => json['probable_cause'].to_s,
-        'steps' => Array(json['steps']).map(&:to_s), 'sources' => Array(json['sources']), 'sufficient' => json['sufficient'] }
+      { 'summary' => json['summary'].to_s, 'problems' => Array(json['problems']).map(&:to_s).compact_blank.first(8),
+        'probable_cause' => json['probable_cause'].to_s, 'steps' => Array(json['steps']).map(&:to_s), 'sources' => Array(json['sources']), 'sufficient' => json['sufficient'] }
     rescue JSON::ParserError
-      { 'summary' => content.to_s, 'probable_cause' => '', 'steps' => [], 'sources' => [], 'sufficient' => nil }
+      # Resposta fora do formato: não exibe texto solto do modelo (poderia ser invenção).
+      { 'summary' => '', 'problems' => [], 'probable_cause' => '', 'steps' => [], 'sources' => [], 'sufficient' => nil }
     end
   end
 end
