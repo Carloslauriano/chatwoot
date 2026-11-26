@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_23_130000) do
+ActiveRecord::Schema[7.1].define(version: 2026_11_26_100000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -152,6 +152,19 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_23_130000) do
     t.jsonb "bot_config", default: {}
     t.string "secret"
     t.index ["account_id"], name: "index_agent_bots_on_account_id"
+  end
+
+  create_table "ai_feedbacks", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "conversation_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "analysis_at", null: false
+    t.boolean "helpful", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "created_at"], name: "index_ai_feedbacks_on_account_id_and_created_at"
+    t.index ["conversation_id", "user_id", "analysis_at"], name: "index_ai_feedbacks_unique_vote", unique: true
+    t.index ["user_id"], name: "index_ai_feedbacks_on_user_id"
   end
 
   create_table "ai_mcp_servers", force: :cascade do |t|
@@ -2072,6 +2085,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_23_130000) do
   end
 
   add_foreign_key "active_timers", "accounts", on_delete: :cascade
+  add_foreign_key "ai_feedbacks", "accounts", on_delete: :cascade
+  add_foreign_key "ai_feedbacks", "conversations", on_delete: :cascade
+  add_foreign_key "ai_feedbacks", "users", on_delete: :cascade
   add_foreign_key "ai_mcp_servers", "accounts", on_delete: :cascade
   add_foreign_key "ai_usage_logs", "accounts", on_delete: :cascade
   add_foreign_key "active_timers", "tickets", on_delete: :cascade
