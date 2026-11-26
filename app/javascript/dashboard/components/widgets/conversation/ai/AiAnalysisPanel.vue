@@ -23,6 +23,8 @@ const isProcessing = computed(
 );
 const result = computed(() => analysis.value?.result);
 const isDone = computed(() => analysis.value?.status === 'done');
+const myFeedback = computed(() => record.value.my_feedback ?? null);
+const isVoting = ref(false);
 const attachments = computed(() => analysis.value?.attachments || []);
 const poorAudio = computed(() =>
   attachments.value.filter(
@@ -60,6 +62,24 @@ const run = async (force = false) => {
     useAlert(
       error?.response?.data?.error || t('CONVERSATION.AI_ANALYSIS.ERROR')
     );
+  }
+};
+
+const vote = async helpful => {
+  if (myFeedback.value === helpful) return;
+  isVoting.value = true;
+  try {
+    await store.dispatch('aiAnalysis/feedback', {
+      conversationId: props.conversationId,
+      helpful,
+    });
+  } catch (error) {
+    useAlert(
+      error?.response?.data?.error ||
+        t('CONVERSATION.AI_ANALYSIS.FEEDBACK.ERROR')
+    );
+  } finally {
+    isVoting.value = false;
   }
 };
 
@@ -137,6 +157,38 @@ defineExpose({ run });
       </div>
 
       <div v-if="result" class="flex flex-col gap-2">
+        <div
+          v-if="isDone"
+          class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg bg-n-alpha-2"
+        >
+          <span class="text-xs text-n-slate-11">
+            {{ t('CONVERSATION.AI_ANALYSIS.FEEDBACK.QUESTION') }}
+          </span>
+          <div class="flex gap-1">
+            <Button
+              icon="i-lucide-thumbs-up"
+              size="xs"
+              :variant="myFeedback === true ? 'solid' : 'ghost'"
+              :color="myFeedback === true ? 'teal' : 'slate'"
+              :title="t('CONVERSATION.AI_ANALYSIS.FEEDBACK.HELPFUL')"
+              :aria-label="t('CONVERSATION.AI_ANALYSIS.FEEDBACK.HELPFUL')"
+              :aria-pressed="myFeedback === true"
+              :disabled="isVoting || isProcessing"
+              @click="vote(true)"
+            />
+            <Button
+              icon="i-lucide-thumbs-down"
+              size="xs"
+              :variant="myFeedback === false ? 'solid' : 'ghost'"
+              :color="myFeedback === false ? 'ruby' : 'slate'"
+              :title="t('CONVERSATION.AI_ANALYSIS.FEEDBACK.NOT_HELPFUL')"
+              :aria-label="t('CONVERSATION.AI_ANALYSIS.FEEDBACK.NOT_HELPFUL')"
+              :aria-pressed="myFeedback === false"
+              :disabled="isVoting || isProcessing"
+              @click="vote(false)"
+            />
+          </div>
+        </div>
         <p v-if="result.summary" class="font-medium">{{ result.summary }}</p>
         <ul v-if="result.problems?.length" class="pl-4 list-disc">
           <li v-for="(problem, i) in result.problems" :key="i">

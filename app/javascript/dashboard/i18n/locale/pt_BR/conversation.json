@@ -463,7 +463,13 @@
       "TITLE": "Análise de IA",
       "CLOSE": "Fechar",
       "ATTACHMENTS": "Anexos lidos",
-      "POOR_LABEL": "qualidade ruim"
+      "POOR_LABEL": "qualidade ruim",
+      "FEEDBACK": {
+        "QUESTION": "Esta análise foi útil?",
+        "HELPFUL": "Útil",
+        "NOT_HELPFUL": "Não foi útil",
+        "ERROR": "Não foi possível salvar seu voto."
+      }
     }
   },
   "EMAIL_TRANSCRIPT": {

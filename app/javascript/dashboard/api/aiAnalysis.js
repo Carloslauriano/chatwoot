@@ -16,6 +16,12 @@ class AiAnalysisAPI extends ApiClient {
       force,
     });
   }
+
+  feedback(conversationId, helpful) {
+    return axios.put(`${this.url}/${conversationId}/ai_analysis/feedback`, {
+      helpful,
+    });
+  }
 }
 
 export default new AiAnalysisAPI();

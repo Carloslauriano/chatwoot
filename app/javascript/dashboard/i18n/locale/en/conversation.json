@@ -482,7 +482,13 @@
       "TITLE": "AI analysis",
       "CLOSE": "Close",
       "ATTACHMENTS": "Attachments read",
-      "POOR_LABEL": "poor quality"
+      "POOR_LABEL": "poor quality",
+      "FEEDBACK": {
+        "QUESTION": "Was this analysis helpful?",
+        "HELPFUL": "Helpful",
+        "NOT_HELPFUL": "Not helpful",
+        "ERROR": "Could not save your vote."
+      }
     }
   },
   "EMAIL_TRANSCRIPT": {

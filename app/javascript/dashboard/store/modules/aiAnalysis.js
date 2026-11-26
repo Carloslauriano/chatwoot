@@ -1,6 +1,6 @@
 import AiAnalysisAPI from '../../api/aiAnalysis';
 
-// Estado por conversa (display_id): { configured, ai_analysis, isFetching, isRunning }
+// Estado por conversa (display_id): { configured, ai_analysis, my_feedback, isFetching, isRunning }
 export const state = {
   records: {},
 };
@@ -10,6 +10,7 @@ export const getters = {
     $state.records[conversationId] || {
       configured: true,
       ai_analysis: null,
+      my_feedback: null,
       isFetching: false,
       isRunning: false,
     },
@@ -47,9 +48,22 @@ export const actions = {
     }
   },
 
-  // Evento ai_analysis.updated (ActionCable)
-  receive({ commit }, { conversation_id: conversationId, ai_analysis: data }) {
-    commit('SET', { conversationId, ai_analysis: data, isRunning: false });
+  // Voto "foi útil?" do agente atual na análise atual (true/false).
+  async feedback({ commit }, { conversationId, helpful }) {
+    const { data } = await AiAnalysisAPI.feedback(conversationId, helpful);
+    commit('SET', { conversationId, my_feedback: data.my_feedback });
+  },
+
+  // Evento ai_analysis.updated (ActionCable). Uma análise nova (outro `at`)
+  // ainda não tem voto; reaproveitada do cache mantém o `at` e o voto.
+  receive(
+    { commit, state: $state },
+    { conversation_id: conversationId, ai_analysis: data }
+  ) {
+    const previousAt = $state.records[conversationId]?.ai_analysis?.at;
+    const changes = { conversationId, ai_analysis: data, isRunning: false };
+    if (data?.at !== previousAt) changes.my_feedback = null;
+    commit('SET', changes);
   },
 };
 
