@@ -4,7 +4,7 @@
 module Ai
   class SolutionSearcher
     FORUM_DOMAIN = 'projetoacbr.com.br'.freeze
-    MAX_STEPS = 4
+    MAX_STEPS = 6
 
     NO_PROCEDURE = 'Não há procedimento registrado para resolver este caso.'.freeze
 
@@ -14,6 +14,11 @@ module Ai
       (mensagem de erro, rotina, código de rejeição) e cite o link das fontes que usar.
       Tente ao máximo resolver sozinho: faça mais de uma busca com palavras-chave diferentes (sinônimos, código do erro,
       nome da rotina) antes de desistir, e entregue a melhor resposta possível com o que encontrou, mesmo que parcial.
+      USO DAS FERRAMENTAS: antes de concluir que não há procedimento, use e teste TODAS as ferramentas de busca de TODOS os
+      MCPs conectados (base de soluções, configurações, documentação/wiki, tutoriais etc.), pelo menos uma vez cada, com
+      palavras-chave do assunto. Pedidos do tipo "como fazer/emitir/configurar" costumam estar em documentação ou tutoriais,
+      e não só em soluções de erro. Quando uma busca devolver itens ou páginas relevantes, leia o conteúdo completo com a
+      ferramenta de leitura correspondente (ex.: "ler_*") antes de montar os passos.
       Responda em português do Brasil. A resposta final deve ser SOMENTE um JSON:
       {"summary": "resumo curto (1 a 2 frases) do que o cliente relata", "problems": ["item curto", "..."],
        "probable_cause": "...", "steps": ["passo 1", "..."],
