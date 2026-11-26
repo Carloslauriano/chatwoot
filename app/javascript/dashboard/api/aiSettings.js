@@ -21,6 +21,10 @@ class AiSettingsAPI extends ApiClient {
   usage(params) {
     return axios.get(`${this.baseUrl()}/ai_usage`, { params });
   }
+
+  usageReport(params) {
+    return axios.get(`${this.baseUrl()}/ai_usage/report`, { params });
+  }
 }
 
 export default new AiSettingsAPI();

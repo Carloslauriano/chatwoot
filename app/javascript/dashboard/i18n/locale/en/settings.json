@@ -1486,7 +1486,7 @@
     "SAVE_ERROR": "Could not save",
     "USAGE_SINCE": "From",
     "USAGE_UNTIL": "To",
-    "TOTAL_COST": "Total spend (US$)",
+    "TOTAL_COST": "Total spend",
     "TOTAL_TOKENS": "Tokens",
     "TOTAL_CALLS": "Calls",
     "CACHE_RATE": "Served from cache (%)",
@@ -1498,7 +1498,7 @@
     "COL_NAME": "Name",
     "COL_CALLS": "Calls",
     "COL_TOKENS": "Tokens",
-    "COL_COST": "Cost (US$)",
+    "COL_COST": "Cost",
     "NO_DATA": "No data in this period",
     "API_KEY_PLACEHOLDER": "sk-or-...",
     "DEFAULT_HINT": "Default: {value}",
@@ -1539,6 +1539,36 @@
     "ERROR_DETAILS": "See error",
     "ERROR_UNKNOWN": "No error message recorded.",
     "MODEL_AUTO": "Automatic model",
-    "MODEL_AUTO_ON": "The base model above is kept; OpenRouter ({value}) picks the best model for each case."
+    "MODEL_AUTO_ON": "The base model above is kept; OpenRouter ({value}) picks the best model for each case.",
+    "TAB_REPORT": "Usage report",
+    "PERIOD_LAST_DAYS": "Last {days} days",
+    "SECTION_SUMMARY": "Summary",
+    "SECTION_BREAKDOWN": "Breakdown",
+    "CALLS_COUNT": "{count} calls",
+    "FEEDBACK": {
+      "TITLE": "AI feedback",
+      "DESCRIPTION": "Votes agents gave on AI analyses (\"Was this analysis helpful?\").",
+      "VOTED": "Analyses with a vote",
+      "VOTED_HINT": "{voted} of {analyzed} analyzed conversations",
+      "HELPFUL": "Helpful votes",
+      "HELPFUL_VALUE": "{helpful} of {votes}",
+      "HELPFUL_HINT": "{pct} helpful · {notHelpful} not helpful"
+    },
+    "REPORT": {
+      "SECTION_ADOPTION": "AI adoption",
+      "DESCRIPTION": "Conversations created in the period that had at least one AI action, and how helpful agents found it.",
+      "PCT_AI": "Conversations with AI",
+      "PCT_AI_HINT": "{withAi} of {total} conversations",
+      "PCT_HELPFUL": "Helpful",
+      "PCT_HELPFUL_HINT": "{helpful} of {votes} votes",
+      "PER_DAY": "Conversations per day",
+      "PER_TEAM": "By team",
+      "CONVERSATIONS": "Conversations",
+      "WITH_AI": "With AI",
+      "NO_TEAM": "No team",
+      "COL_TEAM": "Team",
+      "COL_PCT_AI": "% with AI",
+      "COL_VOTES": "Votes"
+    }
   }
 }

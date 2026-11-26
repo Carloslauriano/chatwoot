@@ -1392,7 +1392,7 @@
     "SAVE_ERROR": "Não foi possível salvar",
     "USAGE_SINCE": "De",
     "USAGE_UNTIL": "Até",
-    "TOTAL_COST": "Gasto total (US$)",
+    "TOTAL_COST": "Gasto total",
     "TOTAL_TOKENS": "Tokens",
     "TOTAL_CALLS": "Chamadas",
     "CACHE_RATE": "Reaproveitadas do cache (%)",
@@ -1404,7 +1404,7 @@
     "COL_NAME": "Nome",
     "COL_CALLS": "Chamadas",
     "COL_TOKENS": "Tokens",
-    "COL_COST": "Custo (US$)",
+    "COL_COST": "Custo",
     "NO_DATA": "Sem dados no período",
     "API_KEY_PLACEHOLDER": "sk-or-...",
     "DEFAULT_HINT": "Padrão: {value}",
@@ -1445,6 +1445,36 @@
     "ERROR_DETAILS": "Ver erro",
     "ERROR_UNKNOWN": "Nenhuma mensagem de erro registrada.",
     "MODEL_AUTO": "Modelo automático",
-    "MODEL_AUTO_ON": "O modelo base acima fica guardado; o OpenRouter ({value}) escolhe o melhor modelo para cada caso."
+    "MODEL_AUTO_ON": "O modelo base acima fica guardado; o OpenRouter ({value}) escolhe o melhor modelo para cada caso.",
+    "TAB_REPORT": "Relatório de uso",
+    "PERIOD_LAST_DAYS": "Últimos {days} dias",
+    "SECTION_SUMMARY": "Resumo",
+    "SECTION_BREAKDOWN": "Detalhamento",
+    "CALLS_COUNT": "{count} chamadas",
+    "FEEDBACK": {
+      "TITLE": "Feedback da IA",
+      "DESCRIPTION": "Votos dos agentes nas análises da IA (\"Esta análise foi útil?\").",
+      "VOTED": "Análises com voto",
+      "VOTED_HINT": "{voted} de {analyzed} conversas analisadas",
+      "HELPFUL": "Votos úteis",
+      "HELPFUL_VALUE": "{helpful} de {votes}",
+      "HELPFUL_HINT": "{pct} úteis · {notHelpful} não úteis"
+    },
+    "REPORT": {
+      "SECTION_ADOPTION": "Adoção da IA",
+      "DESCRIPTION": "Conversas criadas no período que tiveram ao menos uma ação de IA, e quanto os agentes acharam útil.",
+      "PCT_AI": "Conversas com IA",
+      "PCT_AI_HINT": "{withAi} de {total} conversas",
+      "PCT_HELPFUL": "Útil",
+      "PCT_HELPFUL_HINT": "{helpful} de {votes} votos",
+      "PER_DAY": "Conversas por dia",
+      "PER_TEAM": "Por time",
+      "CONVERSATIONS": "Conversas",
+      "WITH_AI": "Com IA",
+      "NO_TEAM": "Sem time",
+      "COL_TEAM": "Time",
+      "COL_PCT_AI": "% com IA",
+      "COL_VOTES": "Votos"
+    }
   }
 }
