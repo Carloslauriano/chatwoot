@@ -2,14 +2,17 @@
 class Api::V1::Accounts::AiUsageController < Api::V1::Accounts::BaseController
   before_action :check_authorization
 
+  # Conversa "com IA" = tem ao menos um registro em ai_usage_logs (qualquer recurso, qualquer data).
+  WITH_AI_SQL = 'EXISTS (SELECT 1 FROM ai_usage_logs WHERE ai_usage_logs.conversation_id = conversations.id)'.freeze
+
   def index
-    from = parse_date(params[:since], 30.days.ago.to_date)
-    to = parse_date(params[:until], Time.zone.today)
+    from, to = period
     scope = Current.account.ai_usage_logs.between(from, to)
 
     render json: {
       since: from, until: to,
       totals: totals(scope),
+      feedback: feedback_summary(scope, from, to),
       by_day: grouped(scope, 'DATE(created_at)'),
       by_model: grouped(scope, 'model'),
       by_feature: grouped(scope, 'feature'),
@@ -18,7 +21,78 @@ class Api::V1::Accounts::AiUsageController < Api::V1::Accounts::BaseController
     }
   end
 
+  # Relatório de adoção: % das conversas criadas no período que usaram IA e % de votos úteis, no total, por dia e por time.
+  def report
+    from, to = period
+    conversations = Current.account.conversations.where(created_at: from.beginning_of_day..to.end_of_day)
+    votes = Current.account.ai_feedbacks.joins(:conversation).where(conversation_id: conversations.select(:id))
+
+    render json: {
+      since: from, until: to,
+      totals: report_totals(conversations, votes),
+      by_day: report_by_day(conversations),
+      by_team: report_by_team(conversations, votes)
+    }
+  end
+
   private
+
+  def period
+    [parse_date(params[:since], 30.days.ago.to_date), parse_date(params[:until], Time.zone.today)]
+  end
+
+  def pct(part, total)
+    total.to_i.zero? ? 0 : (part * 100.0 / total).round(1)
+  end
+
+  # Bloco da aba Uso: quantas conversas analisadas receberam voto e quantos votos foram úteis.
+  def feedback_summary(scope, from, to)
+    analyzed_ids = scope.where.not(conversation_id: nil).select(:conversation_id)
+    analyzed = scope.where.not(conversation_id: nil).distinct.count(:conversation_id)
+    voted = Current.account.ai_feedbacks.where(conversation_id: analyzed_ids).distinct.count(:conversation_id)
+    period_votes = Current.account.ai_feedbacks.between(from, to)
+    votes = period_votes.count
+    helpful = period_votes.where(helpful: true).count
+
+    { analyzed: analyzed, voted: voted, pct_voted: pct(voted, analyzed),
+      votes: votes, helpful: helpful, not_helpful: votes - helpful, pct_helpful: pct(helpful, votes) }
+  end
+
+  def report_totals(conversations, votes)
+    total = conversations.count
+    with_ai = conversations.where(Arel.sql(WITH_AI_SQL)).count
+    vote_count = votes.count
+    helpful = votes.where(helpful: true).count
+
+    { conversations: total, with_ai: with_ai, pct_ai: pct(with_ai, total),
+      votes: vote_count, helpful: helpful, pct_helpful: pct(helpful, vote_count) }
+  end
+
+  def report_by_day(conversations)
+    day = 'DATE(conversations.created_at)'
+    conversations.group(Arel.sql(day)).order(Arel.sql(day))
+                 .pluck(Arel.sql(day), Arel.sql('COUNT(*)'), Arel.sql("COUNT(*) FILTER (WHERE #{WITH_AI_SQL})"))
+                 .map { |date, total, with_ai| { date: date.to_s, conversations: total, with_ai: with_ai } }
+  end
+
+  def votes_by_team(votes)
+    votes.group('conversations.team_id')
+         .pluck(Arel.sql('conversations.team_id'), Arel.sql('COUNT(*)'), Arel.sql('COUNT(*) FILTER (WHERE ai_feedbacks.helpful)'))
+         .to_h { |team_id, count, helpful| [team_id, [count, helpful]] }
+  end
+
+  # team_id nil = conversas sem time (o frontend mostra "Sem time").
+  def report_by_team(conversations, votes)
+    usage = conversations.group(:team_id).pluck(:team_id, Arel.sql('COUNT(*)'), Arel.sql("COUNT(*) FILTER (WHERE #{WITH_AI_SQL})"))
+    vote_rows = votes_by_team(votes)
+    names = Current.account.teams.where(id: usage.map(&:first).compact).pluck(:id, :name).to_h
+
+    usage.map do |team_id, total, with_ai|
+      vote_count, helpful = vote_rows.fetch(team_id, [0, 0])
+      { team_id: team_id, name: names[team_id], conversations: total, with_ai: with_ai, pct_ai: pct(with_ai, total),
+        votes: vote_count, helpful: helpful, pct_helpful: pct(helpful, vote_count) }
+    end.sort_by { |row| -row[:conversations] }
+  end
 
   def totals(scope)
     calls = scope.count

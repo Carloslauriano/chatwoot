@@ -218,6 +218,7 @@ Rails.application.routes.draw do
             post :test
           end
           get 'ai_usage', to: 'ai_usage#index'
+          get 'ai_usage/report', to: 'ai_usage#report'
           resources :ai_mcp_servers, only: [:index, :create, :update, :destroy] do
             post :test, on: :member
           end
