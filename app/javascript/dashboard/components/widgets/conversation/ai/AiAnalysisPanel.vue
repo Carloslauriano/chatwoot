@@ -22,6 +22,7 @@ const isProcessing = computed(
   () => record.value.isRunning || analysis.value?.status === 'processing'
 );
 const result = computed(() => analysis.value?.result);
+const isDone = computed(() => analysis.value?.status === 'done');
 const attachments = computed(() => analysis.value?.attachments || []);
 const poorAudio = computed(() =>
   attachments.value.filter(
@@ -75,19 +76,15 @@ defineExpose({ run });
     <template v-else>
       <div class="flex gap-2">
         <Button
-          :label="t('CONVERSATION.AI_ANALYSIS.ANALYZE')"
+          :label="
+            isDone
+              ? t('CONVERSATION.AI_ANALYSIS.REANALYZE')
+              : t('CONVERSATION.AI_ANALYSIS.ANALYZE')
+          "
           size="sm"
+          :icon="isDone ? 'i-lucide-refresh-ccw' : 'i-lucide-sparkles'"
           :is-loading="isProcessing"
-          @click="run(false)"
-        />
-        <Button
-          v-if="analysis?.status === 'done'"
-          :label="t('CONVERSATION.AI_ANALYSIS.REANALYZE')"
-          size="sm"
-          variant="faded"
-          color="slate"
-          :disabled="isProcessing"
-          @click="run(true)"
+          @click="run(isDone)"
         />
       </div>
 
