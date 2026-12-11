@@ -38,6 +38,7 @@ const form = reactive({
   vision_model: '',
   analysis_model: '',
   forum_enabled: true,
+  auto_analysis: true,
   audio_model_auto: false,
   vision_model_auto: false,
   analysis_model_auto: false,
@@ -61,6 +62,7 @@ const loadConfig = async () => {
       vision_model: data.vision_model || '',
       analysis_model: data.analysis_model || '',
       forum_enabled: data.forum_enabled !== false,
+      auto_analysis: data.auto_analysis !== false,
       audio_model_auto: !!data.audio_model_auto,
       vision_model_auto: !!data.vision_model_auto,
       analysis_model_auto: !!data.analysis_model_auto,
@@ -192,6 +194,19 @@ onMounted(loadConfig);
             <span>{{ t('AI_SETTINGS.FORUM_ENABLED') }}</span>
             <span class="text-xs text-n-slate-11">
               {{ t('AI_SETTINGS.FORUM_HINT') }}
+            </span>
+          </span>
+        </label>
+        <label class="flex items-start gap-2">
+          <input
+            v-model="form.auto_analysis"
+            type="checkbox"
+            class="mt-1 !mb-0 size-4"
+          />
+          <span class="flex flex-col">
+            <span>{{ t('AI_SETTINGS.AUTO_ANALYSIS') }}</span>
+            <span class="text-xs text-n-slate-11">
+              {{ t('AI_SETTINGS.AUTO_ANALYSIS_HINT') }}
             </span>
           </span>
         </label>

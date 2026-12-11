@@ -27,6 +27,9 @@ const isDone = computed(() => analysis.value?.status === 'done');
 const myFeedback = computed(() => record.value.my_feedback ?? null);
 const isVoting = ref(false);
 const attachments = computed(() => analysis.value?.attachments || []);
+const isAutomatic = computed(() =>
+  String(analysis.value?.trigger || '').startsWith('auto')
+);
 // Análises anteriores: a primeira do histórico é a que está na tela.
 const history = computed(() => (record.value.history || []).slice(1));
 
@@ -124,6 +127,13 @@ defineExpose({ run });
           @click="run(isDone)"
         />
       </div>
+
+      <p
+        v-if="isAutomatic && analysis?.status === 'done'"
+        class="text-xs text-n-slate-11"
+      >
+        {{ t('CONVERSATION.AI_ANALYSIS.AUTOMATIC_HINT') }}
+      </p>
 
       <p v-if="analysis?.status === 'error'" class="text-n-ruby-11">
         {{ analysis.error }}

@@ -1641,6 +1641,8 @@
     "MCP_TEST_OK": "MCP connected",
     "FORUM_ENABLED": "Allow ACBr forum search",
     "FORUM_HINT": "Paid web search, used only as a last resort when the ticket info and the MCPs found nothing useful. Turn off to save cost.",
+    "AUTO_ANALYSIS": "Analyze conversations automatically",
+    "AUTO_ANALYSIS_HINT": "Runs the analysis when the customer stops writing for 2 minutes or when an agent sends the first reply (up to 3 per conversation). Uses OpenRouter credits.",
     "RECENT_SHOW": "Show",
     "ERROR_DETAILS": "See error",
     "ERROR_UNKNOWN": "No error message recorded.",

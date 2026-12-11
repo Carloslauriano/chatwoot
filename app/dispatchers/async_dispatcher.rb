@@ -10,6 +10,7 @@ class AsyncDispatcher < BaseDispatcher
 
   def listeners
     [
+      AiAnalysisListener.instance,
       AutomationRuleListener.instance,
       AutoAssignmentOnReplyListener.instance,
       CampaignListener.instance,

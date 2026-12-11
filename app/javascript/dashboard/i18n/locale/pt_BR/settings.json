@@ -1633,6 +1633,8 @@
     "MCP_TEST_OK": "MCP conectado",
     "FORUM_ENABLED": "Permitir pesquisa no fórum ACBr",
     "FORUM_HINT": "Busca web paga, usada só como último recurso, quando o chamado e os MCPs não trouxeram nada útil. Desligue para economizar.",
+    "AUTO_ANALYSIS": "Analisar conversas automaticamente",
+    "AUTO_ANALYSIS_HINT": "Roda a análise quando o cliente fica 2 minutos sem escrever ou quando o atendente manda a primeira resposta (até 3 por conversa). Gasta créditos do OpenRouter.",
     "RECENT_SHOW": "Mostrar",
     "ERROR_DETAILS": "Ver erro",
     "ERROR_UNKNOWN": "Nenhuma mensagem de erro registrada.",

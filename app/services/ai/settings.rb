@@ -9,6 +9,7 @@ module Ai
       vision_model: 'AI_VISION_MODEL',
       analysis_model: 'AI_ANALYSIS_MODEL',
       forum_enabled: 'AI_FORUM_SEARCH_ENABLED',
+      auto_analysis: 'AI_AUTO_ANALYSIS_ENABLED',
       erp_lookup_url: 'AI_ERP_LOOKUP_URL',
       audio_model_auto: 'AI_AUDIO_MODEL_AUTO',
       vision_model_auto: 'AI_VISION_MODEL_AUTO',
@@ -25,6 +26,7 @@ module Ai
       vision_model: DEFAULT_MODEL,
       analysis_model: DEFAULT_MODEL,
       forum_enabled: 'true',
+      auto_analysis: 'true',
       erp_lookup_url: DEFAULT_ERP_LOOKUP_URL,
       audio_model_auto: 'false',
       vision_model_auto: 'false',
@@ -46,6 +48,11 @@ module Ai
       # Pesquisa paga no fórum ACBr: liga/desliga na tela de configurações.
       def forum_search_enabled?
         %w[true 1].include?(forum_enabled.to_s.downcase)
+      end
+
+      # Análise automática (cliente parou de escrever ou atendente respondeu): liga/desliga na tela de configurações.
+      def auto_analysis_enabled?
+        %w[true 1].include?(auto_analysis.to_s.downcase)
       end
 
       def erp_lookup_base_url
@@ -81,6 +88,7 @@ module Ai
           vision_model: vision_model,
           analysis_model: analysis_model,
           forum_enabled: forum_search_enabled?,
+          auto_analysis: auto_analysis_enabled?,
           erp_lookup_url: erp_lookup_base_url,
           audio_model_auto: auto_model?(:audio),
           vision_model_auto: auto_model?(:vision),

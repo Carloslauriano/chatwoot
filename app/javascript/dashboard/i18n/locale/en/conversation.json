@@ -492,6 +492,7 @@
       "ATTACHMENTS": "Attachments read",
       "POOR_LABEL": "poor quality",
       "AUTOMATIC": "automatic",
+      "AUTOMATIC_HINT": "Analysis run automatically. Feel free to ignore it.",
       "ERP_VERSION": "ERP version {version}",
       "NEEDS_ERP_VERSION": "The customer's ERP version is unknown, so the AI could not check whether this was fixed in a newer version. Ask the customer for the version (e.g. 18.0.3.6), type it in the field below and search again.",
       "HISTORY": "Previous analyses ({count})",
