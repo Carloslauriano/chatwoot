@@ -132,6 +132,22 @@ export function useConversationCommands() {
 
   const currentChat = useMapGetter('getSelectedChat');
   const currentAccountId = useMapGetter('getCurrentAccountId');
+  const getAccount = useMapGetter('accounts/getAccount');
+
+  // Fork: account settings can disable snooze and hide priorities. Read via
+  // store getters (not useAccount) so it works outside routed components.
+  const accountSettings = computed(() => {
+    const fn = getAccount.value;
+    return typeof fn === 'function'
+      ? fn(currentAccountId.value)?.settings || {}
+      : {};
+  });
+  const isSnoozeDisabled = computed(
+    () => !!accountSettings.value.disable_snooze
+  );
+  const hiddenPriorities = computed(
+    () => accountSettings.value.hidden_priorities || []
+  );
   const replyMode = useMapGetter('draftMessages/getReplyEditorMode');
   const contextMenuChatId = useMapGetter('getContextMenuChatId');
   const teams = useMapGetter('teams/getTeams');
@@ -156,7 +172,9 @@ export function useConversationCommands() {
   const statusCommands = computed(() => {
     const { status } = currentChat.value ?? {};
     if (status === wootConstants.STATUS_TYPE.OPEN) {
-      return [...OPEN_CONVERSATION_ACTIONS, ...SNOOZE_CONVERSATION_ACTIONS];
+      return isSnoozeDisabled.value
+        ? [...OPEN_CONVERSATION_ACTIONS]
+        : [...OPEN_CONVERSATION_ACTIONS, ...SNOOZE_CONVERSATION_ACTIONS];
     }
     if (
       status === wootConstants.STATUS_TYPE.RESOLVED ||
@@ -223,7 +241,9 @@ export function useConversationCommands() {
       'ASSIGN_PRIORITY',
       'i-lucide-signal-high',
       PRIORITIES.filter(
-        priority => priority.key !== currentChat.value?.priority
+        priority =>
+          priority.key !== currentChat.value?.priority &&
+          !hiddenPriorities.value.includes(priority.key)
       ).map(priority => ({
         id: `priority-${priority.key}`,
         title: t(priority.title),
@@ -404,7 +424,8 @@ export function useConversationCommands() {
     let commands = [];
     if (
       isAConversationRoute(route.name, true, false) &&
-      contextMenuChatId.value
+      contextMenuChatId.value &&
+      !isSnoozeDisabled.value
     ) {
       commands = localizeActions(SNOOZE_CONVERSATION_ACTIONS, t);
     } else if (
