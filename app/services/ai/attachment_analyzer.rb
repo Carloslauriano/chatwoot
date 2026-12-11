@@ -14,6 +14,8 @@ module Ai
     IMAGE_PROMPT = <<~PROMPT.freeze
       Você analisa uma imagem enviada por um cliente a um suporte técnico de ERP (Sistema RAM).
       Transcreva textos visíveis (mensagens de erro, códigos de rejeição, telas) e descreva o problema mostrado.
+      Nunca transcreva ID, senha ou código de acesso remoto (AnyDesk, TeamViewer, RustDesk, Supremo etc.) nem outras
+      senhas: escreva "[credencial de acesso remoto omitida]" no lugar.
       Responda SOMENTE um JSON: {"text": "...descrição e textos lidos...", "quality": "good|poor|unintelligible", "issue": "motivo se não for good"}.
     PROMPT
 
