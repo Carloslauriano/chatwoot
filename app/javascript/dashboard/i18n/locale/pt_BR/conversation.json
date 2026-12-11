@@ -477,8 +477,10 @@
       "CLOSE": "Fechar",
       "ATTACHMENTS": "Anexos lidos",
       "POOR_LABEL": "qualidade ruim",
+      "AUTOMATIC": "automática",
       "ERP_VERSION": "Versão do ERP {version}",
       "NEEDS_ERP_VERSION": "A versão do ERP do cliente é desconhecida, então a IA não conseguiu conferir se isso já foi corrigido em versão mais nova. Pergunte a versão ao cliente (ex.: 18.0.3.6), escreva no campo abaixo e pesquise de novo.",
+      "HISTORY": "Análises anteriores ({count})",
       "FEEDBACK": {
         "QUESTION": "Esta análise foi útil?",
         "HELPFUL": "Útil",

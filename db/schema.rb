@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_02_172547) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_11_100000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -152,6 +152,26 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_172547) do
     t.jsonb "bot_config", default: {}
     t.string "secret"
     t.index ["account_id"], name: "index_agent_bots_on_account_id"
+  end
+
+  create_table "ai_analyses", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "conversation_id", null: false
+    t.bigint "user_id"
+    t.string "trigger", default: "manual", null: false
+    t.string "status", null: false
+    t.string "erp_version"
+    t.text "extra_text"
+    t.string "context_hash"
+    t.boolean "reused", default: false, null: false
+    t.jsonb "result", default: {}, null: false
+    t.jsonb "attachments", default: [], null: false
+    t.string "error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "created_at"], name: "index_ai_analyses_on_account_id_and_created_at"
+    t.index ["conversation_id", "created_at"], name: "index_ai_analyses_on_conversation_id_and_created_at"
+    t.index ["user_id"], name: "index_ai_analyses_on_user_id"
   end
 
   create_table "ai_feedbacks", force: :cascade do |t|
@@ -2118,6 +2138,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_172547) do
   end
 
   add_foreign_key "active_timers", "accounts", on_delete: :cascade
+  add_foreign_key "ai_analyses", "accounts", on_delete: :cascade
+  add_foreign_key "ai_analyses", "conversations", on_delete: :cascade
+  add_foreign_key "ai_analyses", "users", on_delete: :nullify
   add_foreign_key "ai_feedbacks", "accounts", on_delete: :cascade
   add_foreign_key "ai_feedbacks", "conversations", on_delete: :cascade
   add_foreign_key "ai_feedbacks", "users", on_delete: :cascade

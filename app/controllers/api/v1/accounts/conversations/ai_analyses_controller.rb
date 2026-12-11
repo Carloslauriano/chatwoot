@@ -59,6 +59,11 @@ class Api::V1::Accounts::Conversations::AiAnalysesController < Api::V1::Accounts
   end
 
   def payload
-    { configured: Ai::Settings.configured?, ai_analysis: stored_analysis, my_feedback: my_feedback }
+    { configured: Ai::Settings.configured?, ai_analysis: stored_analysis, my_feedback: my_feedback, history: history }
+  end
+
+  # Últimas análises da conversa (mais recente primeiro), para o atendente ver o que já foi sugerido.
+  def history
+    @conversation.ai_analyses.recent_first.limit(10).map(&:summary_entry)
   end
 end

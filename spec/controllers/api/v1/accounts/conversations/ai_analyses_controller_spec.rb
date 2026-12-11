@@ -63,6 +63,20 @@ RSpec.describe 'Conversation AI Analysis API', type: :request do
   end
 
   describe 'GET ai_analysis' do
+    it 'devolve o histórico de análises, mais recente primeiro' do
+      store_analysis
+      conversation.ai_analyses.create!(account: account, trigger: 'manual', status: 'done', result: { 'summary' => 'antiga' },
+                                       created_at: 2.hours.ago)
+      conversation.ai_analyses.create!(account: account, trigger: 'auto_idle', status: 'done', erp_version: '18.0.3.6',
+                                       result: { 'summary' => 'nova' })
+
+      get show_url, headers: agent.create_new_auth_token, as: :json
+
+      history = response.parsed_body['history']
+      expect(history.pluck('summary')).to eq(%w[nova antiga])
+      expect(history.first).to include('trigger' => 'auto_idle', 'erp_version' => '18.0.3.6')
+    end
+
     it 'devolve o voto do agente atual na análise atual' do
       store_analysis
       create(:ai_feedback, account: account, conversation: conversation, user: agent, analysis_at: analysis_at, helpful: false)

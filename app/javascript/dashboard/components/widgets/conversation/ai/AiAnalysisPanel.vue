@@ -15,6 +15,7 @@ const store = useStore();
 const getByConversation = useMapGetter('aiAnalysis/getByConversation');
 const extraText = ref('');
 const openItems = ref({});
+const showHistory = ref(false);
 
 const record = computed(() => getByConversation.value(props.conversationId));
 const analysis = computed(() => record.value.ai_analysis);
@@ -26,6 +27,22 @@ const isDone = computed(() => analysis.value?.status === 'done');
 const myFeedback = computed(() => record.value.my_feedback ?? null);
 const isVoting = ref(false);
 const attachments = computed(() => analysis.value?.attachments || []);
+// Análises anteriores: a primeira do histórico é a que está na tela.
+const history = computed(() => (record.value.history || []).slice(1));
+
+const formatAt = value => (value ? new Date(value).toLocaleString() : '');
+const historyLabel = entry => {
+  const parts = [formatAt(entry.at)];
+  if (String(entry.trigger || '').startsWith('auto')) {
+    parts.push(t('CONVERSATION.AI_ANALYSIS.AUTOMATIC'));
+  }
+  if (entry.erp_version) {
+    parts.push(
+      t('CONVERSATION.AI_ANALYSIS.ERP_VERSION', { version: entry.erp_version })
+    );
+  }
+  return parts.join(' · ');
+};
 const poorAudio = computed(() =>
   attachments.value.filter(
     a =>
@@ -238,6 +255,28 @@ defineExpose({ run });
           {{ result.notice }}
         </p>
       </div>
+
+      <AccordionItem
+        v-if="history.length"
+        :title="
+          t('CONVERSATION.AI_ANALYSIS.HISTORY', { count: history.length })
+        "
+        :is-open="showHistory"
+        compact
+        @toggle="showHistory = !showHistory"
+      >
+        <ul class="flex flex-col gap-2 px-2 pb-2">
+          <li v-for="entry in history" :key="entry.id" class="flex flex-col">
+            <span class="text-xs text-n-slate-11">
+              {{ historyLabel(entry) }}
+            </span>
+            <span v-if="entry.status === 'error'" class="text-n-ruby-11">
+              {{ entry.error }}
+            </span>
+            <span v-else>{{ entry.summary }}</span>
+          </li>
+        </ul>
+      </AccordionItem>
     </template>
   </div>
 </template>

@@ -138,6 +138,7 @@ class Conversation < ApplicationRecord
   has_many :attachments, through: :messages
   has_many :reporting_events, dependent: :destroy_async
   has_many :ai_feedbacks, dependent: :destroy_async
+  has_many :ai_analyses, dependent: :destroy_async
   has_many :automation_rule_pending_executions, dependent: :delete_all
 
   before_save :ensure_snooze_until_reset

@@ -1,6 +1,6 @@
 import AiAnalysisAPI from '../../api/aiAnalysis';
 
-// Estado por conversa (display_id): { configured, ai_analysis, my_feedback, isFetching, isRunning }
+// Estado por conversa (display_id): { configured, ai_analysis, my_feedback, history, isFetching, isRunning }
 export const state = {
   records: {},
 };
@@ -56,14 +56,22 @@ export const actions = {
 
   // Evento ai_analysis.updated (ActionCable). Uma análise nova (outro `at`)
   // ainda não tem voto; reaproveitada do cache mantém o `at` e o voto.
+  // Ao terminar (done/error), recarrega para trazer o histórico atualizado.
   receive(
-    { commit, state: $state },
+    { commit, dispatch, state: $state },
     { conversation_id: conversationId, ai_analysis: data }
   ) {
     const previousAt = $state.records[conversationId]?.ai_analysis?.at;
     const changes = { conversationId, ai_analysis: data, isRunning: false };
     if (data?.at !== previousAt) changes.my_feedback = null;
     commit('SET', changes);
+    if (
+      data?.status &&
+      data.status !== 'processing' &&
+      $state.records[conversationId]?.history
+    ) {
+      dispatch('fetch', conversationId);
+    }
   },
 };
 
