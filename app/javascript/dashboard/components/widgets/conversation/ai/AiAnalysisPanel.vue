@@ -189,6 +189,19 @@ defineExpose({ run });
             />
           </div>
         </div>
+        <p v-if="result.erp_version" class="text-xs text-n-slate-11">
+          {{
+            t('CONVERSATION.AI_ANALYSIS.ERP_VERSION', {
+              version: result.erp_version,
+            })
+          }}
+        </p>
+        <p
+          v-if="result.needs_erp_version"
+          class="p-2 rounded-lg bg-n-amber-3 text-n-amber-11"
+        >
+          {{ t('CONVERSATION.AI_ANALYSIS.NEEDS_ERP_VERSION') }}
+        </p>
         <p v-if="result.summary" class="font-medium">{{ result.summary }}</p>
         <ul v-if="result.problems?.length" class="pl-4 list-disc">
           <li v-for="(problem, i) in result.problems" :key="i">

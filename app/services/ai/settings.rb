@@ -9,6 +9,7 @@ module Ai
       vision_model: 'AI_VISION_MODEL',
       analysis_model: 'AI_ANALYSIS_MODEL',
       forum_enabled: 'AI_FORUM_SEARCH_ENABLED',
+      erp_lookup_url: 'AI_ERP_LOOKUP_URL',
       audio_model_auto: 'AI_AUDIO_MODEL_AUTO',
       vision_model_auto: 'AI_VISION_MODEL_AUTO',
       analysis_model_auto: 'AI_ANALYSIS_MODEL_AUTO'
@@ -16,12 +17,15 @@ module Ai
     SECRETS = %i[api_key].freeze
     DEFAULT_BASE_URL = 'https://openrouter.ai/api/v1'.freeze
     DEFAULT_MODEL = 'google/gemini-2.5-flash'.freeze
+    # Cadastro de clientes do servidor RAM (XData), de onde sai a versão do ERP do cliente.
+    DEFAULT_ERP_LOOKUP_URL = 'http://ramnuvem.com:7777'.freeze
     DEFAULTS = {
       base_url: DEFAULT_BASE_URL,
       audio_model: DEFAULT_MODEL,
       vision_model: DEFAULT_MODEL,
       analysis_model: DEFAULT_MODEL,
       forum_enabled: 'true',
+      erp_lookup_url: DEFAULT_ERP_LOOKUP_URL,
       audio_model_auto: 'false',
       vision_model_auto: 'false',
       analysis_model_auto: 'false'
@@ -42,6 +46,10 @@ module Ai
       # Pesquisa paga no fórum ACBr: liga/desliga na tela de configurações.
       def forum_search_enabled?
         %w[true 1].include?(forum_enabled.to_s.downcase)
+      end
+
+      def erp_lookup_base_url
+        erp_lookup_url.to_s.chomp('/')
       end
 
       def auto_model?(kind)
@@ -73,6 +81,7 @@ module Ai
           vision_model: vision_model,
           analysis_model: analysis_model,
           forum_enabled: forum_search_enabled?,
+          erp_lookup_url: erp_lookup_base_url,
           audio_model_auto: auto_model?(:audio),
           vision_model_auto: auto_model?(:vision),
           analysis_model_auto: auto_model?(:analysis),

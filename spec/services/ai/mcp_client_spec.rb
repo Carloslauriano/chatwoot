@@ -31,6 +31,14 @@ RSpec.describe Ai::McpClient do
     expect(described_class.new(server).call('buscar', { consulta: 'x' })).to eq('solução X')
   end
 
+  it 'expõe as instructions do initialize' do
+    body = { jsonrpc: '2.0', id: 'init', result: { protocolVersion: '2025-03-26', instructions: 'Hoje é 11/12/2026.' } }.to_json
+    stub_request(:post, server.url).with { |r| r.body.include?('"initialize"') }
+                                   .to_return(status: 200, body: body, headers: { 'Content-Type' => 'application/json' })
+
+    expect(described_class.new(server).instructions).to eq('Hoje é 11/12/2026.')
+  end
+
   it 'guarda o erro quando o servidor falha' do
     stub_request(:post, server.url).with { |r| r.body.include?('tools/list') }.to_return(status: 401, body: '')
 

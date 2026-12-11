@@ -15,6 +15,12 @@ module Ai
       @tools ||= rpc('tools/list').fetch('tools', [])
     end
 
+    # Texto "instructions" que o servidor devolve no initialize (regras de uso das ferramentas, data de hoje etc.).
+    def instructions
+      ensure_initialized
+      @instructions.to_s
+    end
+
     # Texto do resultado, já truncado para não inflar o prompt.
     def call(tool, arguments)
       result = rpc('tools/call', name: tool, arguments: arguments || {})
@@ -47,7 +53,7 @@ module Ai
       return if @initialized
 
       response = post(jsonrpc_init)
-      parse(response)
+      @instructions = parse(response).dig('result', 'instructions')
       @session_id = response.headers['mcp-session-id']
       post({ jsonrpc: '2.0', method: 'notifications/initialized' })
       @initialized = true
