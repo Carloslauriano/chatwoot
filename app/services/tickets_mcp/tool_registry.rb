@@ -17,7 +17,7 @@ class TicketsMcp::ToolRegistry
   LIST_FILTERS = %w[q team_id contact_id conversation_id assigned_to_me exclude_status].freeze
   DEFAULT_LIMIT = 25
 
-  Tool = Struct.new(:name, :description, :properties, :required, :verb, :path, :build, keyword_init: true) do
+  Tool = Struct.new(:name, :description, :properties, :required, :verb, :path, :build, :present, keyword_init: true) do
     def input_schema
       { 'type' => 'object', 'properties' => properties, 'required' => required }
     end
@@ -44,7 +44,7 @@ class TicketsMcp::ToolRegistry
       list_tickets, show_ticket, ticket_timeline, ticket_audit_logs, list_ticket_statuses,
       create_ticket, update_ticket, change_ticket_status, add_ticket_comment,
       start_ticket_timer, stop_ticket_timer, add_ticket_worklog
-    ]
+    ] + TicketsMcp::MemberTools.tools + TicketsMcp::ConversationTools.tools
   end
 
   def self.list_tickets # rubocop:disable Metrics/MethodLength

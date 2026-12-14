@@ -43,7 +43,9 @@ RSpec.describe 'Tickets MCP API', type: :request do
 
       names = response.parsed_body['result']['tools'].pluck('name')
       expect(names).to include('list_tickets', 'create_ticket', 'update_ticket', 'add_ticket_comment')
-      expect(names.grep(/archive|delete|destroy|remove/)).to be_empty
+      expect(names.grep(/archive|delete|destroy/)).to be_empty
+      # Removing a ticket member is the only removal exposed; tickets themselves are never removed.
+      expect(names.grep(/remove/)).to eq(['remove_ticket_member'])
     end
 
     it 'returns an error for unknown tools such as archive_ticket' do
@@ -189,6 +191,97 @@ RSpec.describe 'Tickets MCP API', type: :request do
 
         expect(result['isError']).to be(true)
       end
+    end
+  end
+
+  describe 'member tools' do
+    let!(:ticket) { create(:ticket, account: account, responsavel: agent) }
+    let(:colleague) { create(:user, account: account, role: :agent) }
+
+    it 'lists agents with slim fields' do
+      agents = tool_json(tool_call('list_agents'))
+
+      expect(agents.pluck('id')).to include(agent.id)
+      expect(agents.first.keys).to match_array(%w[id name email role availability_status])
+    end
+
+    it 'adds and removes a ticket member' do
+      added = tool_call('add_ticket_member', { id: ticket.id, colaborador_id: colleague.id })
+      expect(added['isError']).to be(false)
+      assignment = ticket.ticket_assignments.find_by!(colaborador_id: colleague.id)
+
+      removed = tool_call('remove_ticket_member', { id: ticket.id, assignment_id: assignment.id })
+      expect(removed['isError']).to be(false)
+      expect(ticket.ticket_assignments.where(colaborador_id: colleague.id)).to be_empty
+    end
+
+    it 'rejects a non integer assignment_id' do
+      rpc('tools/call', { name: 'remove_ticket_member', arguments: { id: ticket.id, assignment_id: 'x' } })
+
+      expect(response.parsed_body['error']['code']).to eq(-32_602)
+    end
+  end
+
+  describe 'conversation tools' do
+    let(:inbox) { create(:inbox, account: account) }
+    let!(:open_conversation) { create(:conversation, account: account, inbox: inbox, status: :open) }
+    let!(:resolved_conversation) { create(:conversation, account: account, inbox: inbox, status: :resolved) }
+
+    before { create(:inbox_member, user: agent, inbox: inbox) }
+
+    it 'lists conversations by status with a slim payload' do
+      result = tool_json(tool_call('list_conversations', { status: 'resolved' }))
+
+      expect(result['conversations'].pluck('id')).to eq([resolved_conversation.display_id])
+      expect(result['conversations'].first.keys).to include('status', 'priority', 'labels', 'contact')
+      expect(result['conversations'].first).not_to have_key('messages')
+    end
+
+    it 'hides the ai analysis from get_conversation' do
+      open_conversation.update!(additional_attributes: { 'ai_analysis' => { 'texto' => 'x' }, 'browser' => 'y' })
+
+      result = tool_json(tool_call('get_conversation', { id: open_conversation.display_id }))
+
+      expect(result['additional_attributes']).to eq('browser' => 'y')
+    end
+
+    it 'reads messages 20 at a time with next_before' do
+      create_list(:message, 25, conversation: open_conversation, account: account, inbox: inbox)
+
+      first_page = tool_json(tool_call('get_conversation_messages', { id: open_conversation.display_id }))
+      expect(first_page['messages'].size).to eq(20)
+      expect(first_page['next_before']).to eq(first_page['messages'].first['id'])
+
+      second_page = tool_json(tool_call('get_conversation_messages',
+                                        { id: open_conversation.display_id, before: first_page['next_before'] }))
+      expect(second_page['messages'].size).to eq(5)
+      expect(second_page['next_before']).to be_nil
+    end
+
+    it 'sets and clears the priority' do
+      tool_call('set_conversation_priority', { id: open_conversation.display_id, priority: 'high' })
+      expect(open_conversation.reload.priority).to eq('high')
+
+      tool_call('set_conversation_priority', { id: open_conversation.display_id, priority: 'none' })
+      expect(open_conversation.reload.priority).to be_nil
+    end
+
+    it 'replaces the labels and refuses a call without labels' do
+      result = tool_call('set_conversation_labels', { id: open_conversation.display_id, labels: %w[nfe pedido] })
+      expect(result['isError']).to be(false)
+      expect(open_conversation.reload.label_list).to match_array(%w[nfe pedido])
+
+      rpc('tools/call', { name: 'set_conversation_labels', arguments: { id: open_conversation.display_id } })
+      expect(response.parsed_body['error']['code']).to eq(-32_602)
+      expect(open_conversation.reload.label_list).to match_array(%w[nfe pedido])
+    end
+
+    it 'cannot read conversations of an inbox the agent does not belong to' do
+      other = create(:conversation, account: account, inbox: create(:inbox, account: account))
+
+      result = tool_call('get_conversation_messages', { id: other.display_id })
+
+      expect(result['isError']).to be(true)
     end
   end
 end

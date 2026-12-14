@@ -3,6 +3,11 @@
 # the regular REST API with that same token, so account scoping and policies still apply.
 class Api::V1::Accounts::McpController < Api::V1::Accounts::BaseController
   SUPPORTED_VERSIONS = %w[2025-06-18 2025-03-26 2024-11-05].freeze
+  INSTRUCTIONS = 'Manage and read support tickets (members, time tracking with timers and worklogs) and ' \
+                 'read conversations (chamados). Archiving and deleting tickets is not available. ' \
+                 'Conversation messages are read-only and come 20 at a time: page with next_before only while you ' \
+                 'need more context. On conversations only priority and labels can be changed; ' \
+                 'set_conversation_labels replaces the whole list. Use list_agents to find user ids.'.freeze
 
   before_action :require_access_token
 
@@ -65,8 +70,7 @@ class Api::V1::Accounts::McpController < Api::V1::Accounts::BaseController
       'protocolVersion' => SUPPORTED_VERSIONS.include?(requested) ? requested : SUPPORTED_VERSIONS.first,
       'capabilities' => { 'tools' => { 'listChanged' => false } },
       'serverInfo' => { 'name' => 'chatwoot-tickets', 'version' => '1.0.0' },
-      'instructions' => 'Manage and read support tickets, including time tracking (timers and worklogs). ' \
-                        'Archiving and deleting tickets is not available.'
+      'instructions' => INSTRUCTIONS
     }
   end
 

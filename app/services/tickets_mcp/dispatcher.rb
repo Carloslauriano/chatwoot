@@ -29,23 +29,33 @@ class TicketsMcp::Dispatcher
 
   def perform(tool, args)
     options = tool.build.call(args)
-    path = "/api/v1/accounts/#{Integer(@account_id)}/#{format(tool.path, id: id_from(args, tool))}"
+    path = "/api/v1/accounts/#{Integer(@account_id)}/#{format(tool.path, **path_ids(args, tool))}"
     path += "?#{options[:query].to_query}" if options[:query].present?
 
     # The inner request resets/overwrites Current; restore it for the outer request.
     saved = CURRENT_FIELDS.index_with { |field| Current.public_send(field) }
     begin
-      run_rack(tool.verb, path, options[:body])
+      present(tool, run_rack(tool.verb, path, options[:body]))
     ensure
       Current.reset
       saved.each { |field, value| Current.public_send(:"#{field}=", value) }
     end
   end
 
-  def id_from(args, tool)
-    return nil unless tool.path.include?('%<id>s')
+  # Every %<name>s placeholder of the route must be filled with an integer argument.
+  def path_ids(args, tool)
+    tool.path.scan(/%<(\w+)>s/).flatten.uniq.to_h do |key|
+      [key.to_sym, Integer(args[key], exception: false) || raise(InvalidArguments, "#{key} must be an integer")]
+    end
+  end
 
-    Integer(args['id'], exception: false) || raise(InvalidArguments, 'id must be an integer')
+  # Optional per-tool slimming of the REST payload, so the AI only reads the fields it needs.
+  def present(tool, result)
+    return result unless tool.present && result.success? && result.body.present?
+
+    Result.new(status: result.status, body: tool.present.call(JSON.parse(result.body)).to_json)
+  rescue JSON::ParserError
+    result
   end
 
   def run_rack(verb, path, body)
