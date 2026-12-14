@@ -1,5 +1,5 @@
 shared: &shared
-  version: '4.20.3'
+  version: '4.20.12'
 
 development:
   <<: *shared
