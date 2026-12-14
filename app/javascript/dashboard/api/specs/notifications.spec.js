@@ -92,6 +92,14 @@ describe('#NotificationAPI', () => {
       );
     });
 
+    it('#readAll with notificationType', () => {
+      notificationsAPI.readAll({ notificationType: 'ticket_activity' });
+      expect(axiosMock.post).toHaveBeenCalledWith(
+        '/api/v1/notifications/read_all',
+        { notification_type: 'ticket_activity' }
+      );
+    });
+
     it('#snooze', () => {
       notificationsAPI.snooze({ id: 1, snoozedUntil: 12332211 });
       expect(axiosMock.post).toHaveBeenCalledWith(

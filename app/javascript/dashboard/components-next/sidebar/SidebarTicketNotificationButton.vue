@@ -27,9 +27,26 @@ const ticketNotifications = computed(() =>
   allNotifications
     .value({ sortOrder: 'desc' })
     .filter(
-      notification => notification.notificationType === TICKET_ACTIVITY_TYPE
+      notification =>
+        notification.notificationType === TICKET_ACTIVITY_TYPE &&
+        !notification.readAt
     )
 );
+
+const isMarkingAllRead = ref(false);
+
+// O backend marca como lidas TODAS as notificações do ticket (read_all por
+// primary actor), então espelhamos isso no store: senão as outras
+// notificações do mesmo ticket continuam na lista.
+const markLocallyAsRead = predicate => {
+  const readAt = new Date();
+  ticketNotifications.value.filter(predicate).forEach(({ id }) => {
+    store.commit(`notifications/${types.READ_NOTIFICATION}`, {
+      id,
+      read_at: readAt,
+    });
+  });
+};
 
 const fetchUnreadCount = async () => {
   try {
@@ -79,16 +96,33 @@ const openNotification = async notification => {
     // genérico. Chamamos a API direto e só atualizamos o registro local;
     // `unreadCount` é recalculado pelo watch acima a partir do backend.
     await NotificationsAPI.read(primaryActorType, primaryActorId);
-    store.commit(`notifications/${types.READ_NOTIFICATION}`, {
-      id,
-      read_at: new Date(),
-    });
+    markLocallyAsRead(
+      item =>
+        item.id === id ||
+        (item.primaryActorType === primaryActorType &&
+          item.primaryActorId === primaryActorId)
+    );
   } catch (error) {
     // proceed to navigation regardless
   }
 
   closePopover();
   router.push({ name: 'tickets_kanban', query: { ticket: primaryActorId } });
+};
+
+const markAllAsRead = async () => {
+  if (isMarkingAllRead.value) return;
+  isMarkingAllRead.value = true;
+  try {
+    // Só as de ticket: o read_all genérico também zeraria o Inbox de conversas.
+    await NotificationsAPI.readAll({ notificationType: TICKET_ACTIVITY_TYPE });
+    markLocallyAsRead(() => true);
+    unreadCount.value = 0;
+  } catch (error) {
+    // mantém a lista como está; o usuário pode tentar de novo
+  } finally {
+    isMarkingAllRead.value = false;
+  }
 };
 
 onMounted(fetchUnreadCount);
@@ -114,6 +148,20 @@ onMounted(fetchUnreadCount);
       v-show="isOpen"
       class="absolute z-40 ltr:left-0 rtl:right-0 top-full mt-2 w-72 max-h-96 overflow-y-auto rounded-lg bg-n-solid-2 outline outline-1 outline-n-weak shadow-lg"
     >
+      <div
+        v-if="ticketNotifications.length"
+        class="sticky top-0 z-10 flex justify-end px-2 py-1.5 border-b border-n-weak bg-n-solid-2"
+      >
+        <Button
+          icon="i-lucide-check-check"
+          color="slate"
+          size="xs"
+          variant="ghost"
+          :label="t('TICKET_NOTIFICATIONS.MARK_ALL_READ')"
+          :is-loading="isMarkingAllRead"
+          @click="markAllAsRead"
+        />
+      </div>
       <ul
         v-if="ticketNotifications.length"
         class="flex flex-col m-0 list-none divide-y divide-n-weak"
@@ -121,7 +169,6 @@ onMounted(fetchUnreadCount);
         <li v-for="notification in ticketNotifications" :key="notification.id">
           <button
             class="w-full text-left rtl:text-right px-3 py-2 hover:bg-n-alpha-1 dark:hover:bg-n-alpha-3"
-            :class="{ 'bg-n-alpha-1 dark:bg-n-alpha-3': !notification.readAt }"
             @click="openNotification(notification)"
           >
             <p class="m-0 text-sm font-medium text-n-slate-12 truncate">

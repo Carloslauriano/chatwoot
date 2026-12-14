@@ -38,8 +38,11 @@ class NotificationsAPI extends ApiClient {
     return axios.post(`${this.url}/${id}/unread`);
   }
 
-  readAll() {
-    return axios.post(`${this.url}/read_all`);
+  readAll({ notificationType } = {}) {
+    if (!notificationType) return axios.post(`${this.url}/read_all`);
+    return axios.post(`${this.url}/read_all`, {
+      notification_type: notificationType,
+    });
   }
 
   delete(id) {

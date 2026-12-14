@@ -176,6 +176,19 @@ RSpec.describe 'Notifications API', type: :request do
         expect(notification2.reload.read_at).to be_nil
       end
 
+      it 'updates only the notifications of the given notification_type when param is passed' do
+        notification1.update!(notification_type: :ticket_activity)
+
+        post "/api/v1/accounts/#{account.id}/notifications/read_all",
+             headers: admin.create_new_auth_token,
+             params: { notification_type: 'ticket_activity' },
+             as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(notification1.reload.read_at).not_to be_nil
+        expect(notification2.reload.read_at).to be_nil
+      end
+
       it 'does not mark notifications as read for a conversation from another account' do
         other_conversation = create(:conversation, account: create(:account))
 

@@ -16,12 +16,11 @@ class Api::V1::Accounts::NotificationsController < Api::V1::Accounts::BaseContro
 
   def read_all
     # rubocop:disable Rails/SkipsModelValidations
-    if @primary_actor
-      current_user.notifications.where(account_id: current_account.id, primary_actor: @primary_actor, read_at: nil)
-                  .update_all(read_at: DateTime.now.utc)
-    else
-      current_user.notifications.where(account_id: current_account.id, read_at: nil).update_all(read_at: DateTime.now.utc)
-    end
+    scope = current_user.notifications.where(account_id: current_account.id, read_at: nil)
+    scope = scope.where(primary_actor: @primary_actor) if @primary_actor
+    # Lets the ticket bell mark only its own notifications as read.
+    scope = scope.where(notification_type: params[:notification_type]) if Notification.notification_types.key?(params[:notification_type].to_s)
+    scope.update_all(read_at: DateTime.now.utc)
     # rubocop:enable Rails/SkipsModelValidations
     head :ok
   end

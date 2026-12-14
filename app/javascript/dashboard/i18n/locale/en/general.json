@@ -3,7 +3,8 @@
     "SHOWING_RESULTS": "Showing {firstIndex}-{lastIndex} of {totalCount} items",
     "PHONE_INPUT": {
       "PLACEHOLDER": "Search",
-      "EMPTY_STATE": "No results found"
+      "EMPTY_STATE": "No new ticket activity",
+    "MARK_ALL_READ": "Mark all as read"
     },
     "CLOSE": "Close",
     "BETA": "Beta",

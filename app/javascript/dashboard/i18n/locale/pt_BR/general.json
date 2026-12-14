@@ -3,7 +3,8 @@
     "SHOWING_RESULTS": "Mostrando {firstIndex}—{lastIndex} de {totalCount} itens",
     "PHONE_INPUT": {
       "PLACEHOLDER": "Pesquisar",
-      "EMPTY_STATE": "Nenhum resultado encontrado"
+      "EMPTY_STATE": "Nenhuma atividade nova em tickets",
+    "MARK_ALL_READ": "Marcar tudo como lido"
     },
     "CLOSE": "Fechar",
     "BETA": "Beta",
